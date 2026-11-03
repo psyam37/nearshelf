@@ -80,6 +80,7 @@ patients can see who has a hard-to-find medicine nearby.
 - [Architecture](#architecture)
 - [Getting started](#getting-started)
 - [Database tests](#database-tests)
+- [Browser tests](#browser-tests)
 - [Push notifications](#push-notifications)
 - [Deploying](#deploying)
 - [Project structure](#project-structure)
@@ -352,6 +353,42 @@ npm run typecheck
 npm run lint
 ```
 
+## Browser tests
+
+[Playwright](https://playwright.dev) opens the app in Chrome and clicks through
+it like a real person. [`e2e/pilot-demo.spec.ts`](e2e/pilot-demo.spec.ts) follows
+the whole pilot journey: a pharmacy asks to join, an admin approves, and the
+pharmacy opens its demo link and searches for a medicine.
+
+These tests create and delete users and data, so they need **their own Supabase
+project** and refuse to run against the live one.
+
+1. Create a new Supabase project, then load the schema and demo data:
+
+   ```bash
+   npx supabase link --project-ref YOUR_TEST_PROJECT_REF
+   ```
+
+   ```bash
+   npx supabase db push --include-seed
+   ```
+
+2. Copy the settings template and fill it in from the test project:
+
+   ```bash
+   cp .env.test.example .env.test.local
+   ```
+
+3. Run the tests, or watch them step by step:
+
+   ```bash
+   npm run test:e2e
+   ```
+
+   ```bash
+   npm run test:e2e:ui
+   ```
+
 ## Push notifications
 
 1. Set the four push variables (see [Settings](#2-settings)) and restart `npm run dev`.
@@ -398,6 +435,7 @@ src/
     supabase/                browser, server and admin clients
   proxy.ts                   session refresh + signed-in-only pages
 public/sw.js                 service worker (push)
+e2e/                         browser tests (Playwright)
 supabase/
   migrations/                the schema, in order
   seed.sql                   fictional pharmacies, medicines, stock
@@ -413,6 +451,7 @@ supabase/
 | `npm run typecheck`                         | Generate route types, then check all TypeScript     |
 | `npm run lint`                              | ESLint                                              |
 | `npm run format`                            | Prettier                                            |
+| `npm run test:e2e` / `test:e2e:ui`          | Browser tests, against a separate test database     |
 | `npm run db:types`                          | Generate TypeScript types from your hosted database |
 | `npm run db:start` / `db:stop` / `db:reset` | Local Supabase (Docker)                             |
 | `npm run db:types:local`                    | Types from the local database                       |
