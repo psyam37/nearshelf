@@ -11,7 +11,8 @@ test("a pharmacy requests the pilot, is approved and opens its demo", async ({ b
   let demoLink = "";
 
   await test.step("the pharmacy fills in the pilot form", async () => {
-    const page = await browser.newPage();
+    // The form allows 5 requests an hour per visitor, so each run is a new one.
+    const page = await browser.newPage({ extraHTTPHeaders: { "x-forwarded-for": pharmacyName } });
     await page.goto("/pilot");
     await page.getByLabel("Your name").fill("Test Pharmacist");
     await page.getByLabel("Your role").selectOption("Pharmacist");

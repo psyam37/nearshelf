@@ -40,6 +40,9 @@ export default defineConfig({
   // The tests share one database, so one at a time.
   workers: 1,
   fullyParallel: false,
+  // A dropped connection to Supabase can fail a run. A test that passes on its
+  // second try is reported as "flaky", not hidden.
+  retries: 1,
   // The dev server compiles each page the first time it's opened.
   timeout: 180_000,
   expect: { timeout: 30_000 },
