@@ -599,6 +599,27 @@ export type Database = {
           },
         ]
       }
+      weekly_reports: {
+        Row: {
+          created_at: string
+          emailed_at: string | null
+          stats: Json
+          week_start: string
+        }
+        Insert: {
+          created_at?: string
+          emailed_at?: string | null
+          stats: Json
+          week_start: string
+        }
+        Update: {
+          created_at?: string
+          emailed_at?: string | null
+          stats?: Json
+          week_start?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
@@ -834,6 +855,10 @@ export type Database = {
         Returns: undefined
       }
       stock_verified_window: { Args: never; Returns: string }
+      weekly_report_stats: {
+        Args: { p_from: string; p_to: string }
+        Returns: Json
+      }
     }
     Enums: {
       application_status: "pending" | "approved" | "rejected"

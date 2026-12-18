@@ -342,6 +342,7 @@ raising an "error" whose message is the list of results.
 | `nhs_email_badge.sql` (3)             | Applications made while signed in with an NHSmail or `.nhs.uk` address get an NHS email badge; nobody can set it themselves                                |
 | `pilot_requests.sql` (11)             | Pilot requests are admin-only, only the server approves, demo staff never see or ask real pharmacies, real staff never see demo stock                      |
 | `demo_freshness.sql` (6)              | Demo links refresh only old demo stock, never real stock, and only the server can do it; the public finder marks demo pharmacies and lists real ones first |
+| `weekly_reports.sql` (9)              | The weekly report counts real pharmacies only (demo apart), only the server can count or save one, and only admins can read them                           |
 
 App code checks:
 
@@ -404,6 +405,17 @@ contain stock details.
 1. Import the repository at [vercel.com/new](https://vercel.com/new).
 2. Add the environment variables from [Settings](#2-settings), with `VAPID_SUBJECT` set to your real contact.
 3. In Supabase, **Authentication → URL Configuration**, add `https://<your-app>.vercel.app/**` to **Redirect URLs**, so sign-in links work.
+4. Add a `CRON_SECRET` environment variable (any long random string) and redeploy. Vercel then runs the scheduled jobs in [vercel.json](vercel.json):
+
+   | Job                       | When               | What it does                                                                                     |
+   | ------------------------- | ------------------ | ------------------------------------------------------------------------------------------------ |
+   | `/api/cron/keep-alive`    | Daily, 06:00 UTC   | One small query, so Supabase's Free plan doesn't pause the project after a week without visitors |
+   | `/api/cron/nhs-data`      | Mondays, 05:00 UTC | Refreshes the NHS dispensing data behind Insights (the same as the button on `/admin`)           |
+   | `/api/cron/weekly-report` | Mondays, 07:00 UTC | Counts last week's activity, saves it for `/admin` and emails it (see below)                     |
+
+   On the Hobby plan each job runs at some point within its hour.
+
+5. Optional, for the weekly report email: create a free [Resend](https://resend.com) account, then add `RESEND_API_KEY` and `REPORT_EMAIL_TO` (the email address on your Resend account). Without them the reports are still saved and shown on `/admin`.
 
 ## Project structure
 

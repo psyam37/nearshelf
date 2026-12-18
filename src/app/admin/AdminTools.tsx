@@ -66,7 +66,7 @@ export function SyncNhsDataCard() {
           <h3 className="font-semibold">NHS data for Insights</h3>
           <p className="mt-1 text-sm text-muted">
             Loads monthly dispensing figures for every catalogue medicine and area from NHSBSA open
-            data. A few minutes the first time; after that, press it when a new month is out.
+            data. A few minutes the first time. It also refreshes by itself every Monday.
           </p>
         </div>
         <form action={action}>
