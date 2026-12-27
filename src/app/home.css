@@ -1,0 +1,1028 @@
+/* -----------------------------------------------------------------------------
+   The landing page's own look: warm paper, a slow-breathing background, and
+   springy movement. Only the home page uses this; the working screens keep
+   the plain silver tokens from globals.css. Scroll-driven movement lives in
+   components/HomeMotion.tsx; everything here works without it.
+
+   Everything that moves animates only `transform` and `opacity` where it can,
+   and all of it is switched off for people who ask for reduced motion (bottom
+   of the file).
+   -------------------------------------------------------------------------- */
+
+:root {
+  /* Real damped-spring curves, sampled. `press` overshoots, `settle` barely. */
+  --spring-press: linear(
+    0,
+    0.104,
+    0.34,
+    0.61,
+    0.849,
+    1.023,
+    1.124,
+    1.162,
+    1.153,
+    1.118,
+    1.075,
+    1.034,
+    1.002,
+    0.983,
+    0.974,
+    0.974,
+    0.979,
+    0.986,
+    0.993,
+    0.999,
+    1.002,
+    1.004,
+    1.004,
+    1.004,
+    1.003,
+    1.001,
+    1
+  );
+  --spring-settle: linear(
+    0,
+    0.053,
+    0.175,
+    0.324,
+    0.476,
+    0.613,
+    0.729,
+    0.822,
+    0.892,
+    0.943,
+    0.977,
+    0.999,
+    1.012,
+    1.018,
+    1.02,
+    1.019,
+    1.017,
+    1.014,
+    1.011,
+    1.008,
+    1.006,
+    1.004,
+    1.002,
+    1.001,
+    1
+  );
+
+  /* Livelier, for the audience switch. */
+  --spring-toggle: linear(
+    0,
+    0.081,
+    0.264,
+    0.479,
+    0.68,
+    0.844,
+    0.961,
+    1.035,
+    1.073,
+    1.084,
+    1.077,
+    1.062,
+    1.045,
+    1.028,
+    1.014,
+    1.004,
+    0.997,
+    0.994,
+    0.993,
+    0.993,
+    0.995,
+    0.996,
+    0.998,
+    0.999,
+    1
+  );
+  /* The same curve as GSAP's power4.out. */
+  --power4-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --card-h: 25rem; /* height of the pinned card */
+
+  --home-line: #2fa17a;
+  --glass-edge: rgb(255 255 255 / 0.9);
+  --home-sage: #d0e4d0;
+  --home-teal: #c0e2de;
+  --home-cream: #fbeed6;
+  --home-peach: #f8d8bf;
+  --home-marker-staff: #bfe3dc;
+  --home-marker-patient: #fbd9b8;
+  --home-warm-accent: #8f4a2b;
+  --home-grain: 0.5;
+}
+
+/* Warm off-white while the home page is showing. Next keeps pages you've left
+   in the document (hidden) so Back is instant, hence the :not(). */
+body:has(> main.home:not([style*="display: none"])) {
+  --canvas: #faf8f2;
+  --surface-2: #f3f1e9;
+  --line: #e5e2d7;
+  --muted: #57625d;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --home-line: #5cc79e;
+    --glass-edge: rgb(255 255 255 / 0.09);
+    --home-sage: #1d3a2b;
+    --home-teal: #123c3b;
+    --home-cream: #2a2618;
+    --home-peach: #43291a;
+    --home-marker-staff: #17504c;
+    --home-marker-patient: #63391f;
+    --home-warm-accent: #f0b48f;
+    --home-grain: 0.35;
+  }
+  body:has(> main.home:not([style*="display: none"])) {
+    --canvas: #0e120f;
+    --surface-2: #1a221d;
+    --line: #28322c;
+    --muted: #9ca9a2;
+  }
+}
+
+.home {
+  position: relative;
+  isolation: isolate;
+}
+
+/* Paper grain over the whole page, behind the content. */
+.home::before {
+  content: "";
+  position: absolute;
+  inset: -4rem 0 -5rem; /* from behind the header down to the footer */
+  z-index: -1;
+  pointer-events: none;
+  opacity: var(--home-grain);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .42 0 0 0 0 .38 0 0 0 0 .28 0 0 0 .55 -.17'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 220px;
+}
+
+/* ------------------------------------------------------------- atmosphere */
+
+/* Covers the hero and the pinned story. The colour itself is one screen tall and
+   stays put while you scroll through them, then leaves with the section. */
+.home-air {
+  position: absolute;
+  inset: -4rem 0 -6rem;
+  z-index: -2;
+  overflow: clip;
+  pointer-events: none;
+}
+.home-sky {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  mask-image: linear-gradient(#000 60%, transparent);
+}
+.home-sky > div {
+  position: absolute;
+  inset: 0;
+  transition: opacity 1.2s ease;
+}
+
+.home-air i {
+  position: absolute;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, var(--tint), transparent);
+  /* One breath in or out every 5 seconds: the pace of calm breathing. */
+  animation: home-breathe 5s ease-in-out infinite alternate;
+}
+
+@keyframes home-breathe {
+  from {
+    transform: scale(1);
+    opacity: 0.72;
+  }
+  to {
+    transform: scale(1.1);
+    opacity: 1;
+  }
+}
+
+/* ------------------------------------------------------- audience toggle */
+
+.home-thumb {
+  transition: transform 750ms var(--spring-toggle);
+}
+[data-audience="patient"] .home-thumb {
+  transform: translateX(100%);
+}
+
+/* Both versions of the words share one grid cell, so nothing below jumps. */
+.home-swap {
+  display: grid;
+}
+.home-swap > * {
+  grid-area: 1 / 1;
+  transition:
+    opacity 450ms ease 120ms,
+    transform 700ms var(--spring-settle) 120ms,
+    visibility 0s;
+}
+.home-swap > [data-off] {
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(10px);
+  transition:
+    opacity 180ms ease,
+    transform 0s 200ms,
+    visibility 0s 200ms;
+}
+
+/* Headline lines rise from behind an invisible edge. The padding leaves room for
+   the tails of letters like p and y. */
+.mask {
+  display: block;
+  overflow: hidden;
+  padding: 0.04em 0.06em 0.16em;
+  margin: -0.04em -0.06em -0.16em;
+}
+.mask > span {
+  display: block;
+  transition: transform 1s var(--power4-out) calc(80ms + var(--line) * 90ms);
+  animation: mask-rise 1.2s var(--power4-out) calc(100ms + var(--line) * 130ms) backwards;
+}
+@keyframes mask-rise {
+  from {
+    transform: translateY(115%);
+  }
+}
+.home-swap > [data-off] .mask > span {
+  transform: translateY(115%);
+  transition: transform 0s 200ms;
+}
+h1.home-swap > [data-off] {
+  transform: none;
+}
+
+/* A highlighter stroke behind the line that matters most to each reader. */
+.home-marker {
+  background: linear-gradient(var(--marker), var(--marker)) 0 88% / 100% 42% no-repeat;
+  transition: background-size 900ms cubic-bezier(0.22, 0.8, 0.3, 1) 350ms;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+[data-off] .home-marker {
+  background-size: 0% 42%;
+  transition-duration: 0s;
+}
+
+/* -------------------------------------------------------------- demo card */
+
+.demo-card {
+  box-shadow:
+    0 1px 2px rgb(60 50 30 / 0.06),
+    0 12px 24px -8px rgb(40 60 45 / 0.12),
+    0 40px 70px -24px rgb(30 70 60 / 0.28);
+}
+
+.demo-row {
+  animation: demo-settle 850ms var(--spring-settle) backwards;
+  animation-delay: calc(200ms + var(--i) * 110ms);
+}
+/* Waiting below the fold: hold the rows back until the card is on screen. */
+[data-settle="waiting"] .demo-row {
+  animation: none;
+  opacity: 0;
+}
+
+@keyframes demo-settle {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+}
+
+.demo-pulse {
+  position: relative;
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--color-emerald-500);
+}
+.demo-pulse::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: inherit;
+  animation: demo-pulse 2.6s cubic-bezier(0.2, 0.6, 0.35, 1) infinite;
+}
+@keyframes demo-pulse {
+  from {
+    transform: scale(1);
+    opacity: 0.55;
+  }
+  70%,
+  to {
+    transform: scale(3.4);
+    opacity: 0;
+  }
+}
+
+/* The row that gets its answer: a soft green wash, and a badge that pops in. */
+.demo-wash {
+  opacity: 0;
+  transition: opacity 700ms ease;
+}
+[data-phase="confirmed"] .demo-wash {
+  opacity: 1;
+}
+[data-phase="confirmed"] .demo-badge {
+  animation: demo-pop 700ms var(--spring-press) backwards;
+}
+@keyframes demo-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.7);
+  }
+}
+
+/* One button that becomes the answer. */
+.ask {
+  position: relative;
+  display: grid;
+  width: 100%;
+  border-radius: 14px;
+  color: #fff;
+  background: var(--color-brand-700);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.14),
+    0 1px 2px rgb(8 32 26 / 0.25),
+    0 8px 18px -8px rgb(28 88 65 / 0.7);
+  transition:
+    transform 650ms var(--spring-press),
+    background-color 500ms ease,
+    color 300ms ease,
+    box-shadow 500ms ease;
+}
+.ask[data-phase="idle"]:hover {
+  background: var(--color-brand-800);
+  transform: translateY(-1px);
+}
+.ask[data-phase="idle"]:active {
+  transform: scale(0.965);
+  transition-duration: 90ms, 200ms, 200ms, 200ms;
+  transition-timing-function: ease-out;
+}
+.ask[data-phase="asking"] {
+  transform: scale(0.985);
+  cursor: progress;
+}
+.ask[data-phase="confirmed"] {
+  color: var(--color-brand-800);
+  background: #def3e6;
+  box-shadow: inset 0 0 0 1px rgb(16 122 87 / 0.22);
+  cursor: default;
+}
+
+.ask-face {
+  grid-area: 1 / 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 48px;
+  padding: 0.5rem 0.75rem;
+  opacity: 0;
+  transform: translateY(8px);
+  transition:
+    opacity 160ms ease,
+    transform 160ms ease;
+}
+.ask-face[data-on] {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 300ms ease 120ms,
+    transform 650ms var(--spring-press) 120ms;
+}
+
+/* The small glow when the yes arrives: once, then gone. */
+.ask::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  box-shadow:
+    0 0 0 5px rgb(52 211 153 / 0.35),
+    0 0 36px 10px rgb(52 211 153 / 0.45);
+}
+.ask[data-phase="confirmed"]::after {
+  animation: ask-glow 1.6s ease-out 120ms;
+}
+@keyframes ask-glow {
+  0% {
+    opacity: 0;
+    transform: scale(0.97);
+  }
+  25% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.03, 1.18);
+  }
+}
+
+.ask-tick path {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+}
+[data-on] .ask-tick path {
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset 450ms cubic-bezier(0.3, 0.7, 0.3, 1) 280ms;
+}
+
+.ask-dots i {
+  display: inline-block;
+  width: 5px;
+  height: 5px;
+  margin-left: 4px;
+  border-radius: 50%;
+  background: currentColor;
+  animation: ask-dot 1s ease-in-out infinite alternate;
+}
+.ask-dots i:nth-child(2) {
+  animation-delay: 180ms;
+}
+.ask-dots i:nth-child(3) {
+  animation-delay: 360ms;
+}
+@keyframes ask-dot {
+  from {
+    opacity: 0.3;
+  }
+}
+
+/* ------------------------------------------------------ the pinned story */
+
+.stage {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  max-width: 28rem;
+  margin-inline: auto;
+}
+.story-step {
+  padding-bottom: 2.5rem;
+}
+
+@media (min-width: 1024px) {
+  .hero-copy,
+  .hero-copy ~ :not(.stage) {
+    grid-column: 1;
+  }
+  .stage {
+    grid-area: 1 / 2;
+    align-self: center;
+    max-width: none;
+  }
+}
+
+/* Pinned: tall enough screens, movement allowed, JavaScript on. Keep in step
+   with the media queries in HomeMotion.tsx. */
+@media (prefers-reduced-motion: no-preference) and (min-height: 620px) and (scripting: enabled) {
+  .stage {
+    position: sticky;
+    top: 4.75rem;
+  }
+  .story-step {
+    padding-bottom: 0;
+  }
+  .story-words {
+    position: sticky;
+    top: calc(4.75rem + var(--card-h) + 3.25rem);
+  }
+
+  /* Phones: all three steps share one tall cell, so their words hold still under
+     the card and swap in place. The margins cancel out, but make the card let
+     go at the same moment as the words. */
+  @media (max-width: 1023px) {
+    .story {
+      display: grid;
+    }
+    .story-step {
+      grid-area: 1 / 1;
+      min-height: 230svh;
+    }
+    .stage {
+      margin-bottom: 11rem;
+    }
+    [data-story-heading] {
+      margin-top: -11rem;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .hero-copy {
+      display: flex;
+      align-items: center;
+      min-height: calc(100svh - 4rem);
+    }
+    [data-story-heading] {
+      padding-bottom: 0;
+    }
+    .stage {
+      grid-row: 1 / span 2;
+      align-self: start;
+      top: calc(50svh + 2rem - var(--card-h) / 2);
+    }
+    .story-step {
+      display: flex;
+      align-items: center;
+      min-height: 90svh;
+    }
+    .story-words {
+      position: relative;
+      top: auto;
+    }
+  }
+}
+
+/* Steps look finished until HomeMotion adds `data-live`. Then they wait their turn. */
+.story-node {
+  color: #fff;
+  background: var(--color-brand-700);
+  box-shadow: 0 0 0 6px color-mix(in srgb, var(--home-line) 20%, transparent);
+  transition:
+    background-color 400ms ease,
+    color 400ms ease,
+    box-shadow 600ms ease,
+    transform 700ms var(--spring-press);
+}
+.story-words {
+  transition: opacity 400ms ease;
+}
+[data-live] > li:not([data-lit]) .story-node {
+  color: var(--muted);
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1.5px var(--line);
+  transform: scale(0.88);
+}
+@media (max-width: 1023px) {
+  /* The words sit still under the card, so show one step at a time. */
+  [data-live] > li:not([data-now]) .story-words {
+    opacity: 0;
+  }
+}
+
+.story-rail {
+  position: absolute;
+  inset: 0 1.5rem;
+  height: 1.5rem;
+  visibility: hidden;
+  opacity: 0;
+}
+.story-rail::before,
+.story-rail > span {
+  content: "";
+  position: absolute;
+  inset: calc(50% - 1.5px) 0 auto;
+  height: 3px;
+  border-radius: 3px;
+  background: var(--line);
+}
+.story-rail > span {
+  background: var(--home-line);
+  transform: scaleX(var(--drawn, 0));
+  transform-origin: left;
+}
+.story-rail > i {
+  position: absolute;
+  top: calc(50% - 6px);
+  width: 12px;
+  height: 12px;
+  margin-left: -6px;
+  border-radius: 50%;
+  background: var(--canvas);
+  box-shadow: inset 0 0 0 2.5px var(--line);
+  transition:
+    background-color 300ms ease,
+    box-shadow 300ms ease,
+    transform 600ms var(--spring-press);
+}
+.story-rail > i:nth-of-type(2) {
+  left: 50%;
+}
+.story-rail > i:nth-of-type(3) {
+  left: 100%;
+}
+.story-rail > i[data-lit] {
+  background: var(--home-line);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--home-line) 22%, transparent);
+}
+.story-rail > i[data-now] {
+  transform: scale(1.25);
+}
+
+.story-face {
+  visibility: hidden;
+  opacity: 0;
+}
+
+/* Corner marks around the pack. `--found` goes 0 to 1 when it's recognised. */
+.scan-frame {
+  --found: 0;
+}
+.scan-frame > i {
+  position: absolute;
+  width: 26px;
+  height: 26px;
+  border: 0 solid
+    color-mix(in srgb, var(--home-line) calc(var(--found) * 100%), var(--color-silver-400));
+}
+.scan-frame > i:nth-of-type(1) {
+  inset: 0 auto auto 0;
+  border-width: 3px 0 0 3px;
+  border-top-left-radius: 12px;
+}
+.scan-frame > i:nth-of-type(2) {
+  inset: 0 0 auto auto;
+  border-width: 3px 3px 0 0;
+  border-top-right-radius: 12px;
+}
+.scan-frame > i:nth-of-type(3) {
+  inset: auto auto 0 0;
+  border-width: 0 0 3px 3px;
+  border-bottom-left-radius: 12px;
+}
+.scan-frame > i:nth-of-type(4) {
+  inset: auto 0 0 auto;
+  border-width: 0 3px 3px 0;
+  border-bottom-right-radius: 12px;
+}
+.scan-beam {
+  position: absolute;
+  inset: 0;
+  border-bottom: 2px solid #10b981;
+  background: linear-gradient(transparent 55%, rgb(16 185 129 / 0.3));
+}
+
+.story-ask {
+  background: var(--color-brand-700);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.14),
+    0 8px 18px -8px rgb(28 88 65 / 0.7);
+}
+.story-yes {
+  position: relative;
+  background: #def3e6;
+  box-shadow: inset 0 0 0 1px rgb(16 122 87 / 0.22);
+}
+.story-glow {
+  position: absolute;
+  inset: 0;
+  border-radius: 14px;
+  box-shadow:
+    0 0 0 4px rgb(52 211 153 / 0.28),
+    0 0 34px 6px rgb(52 211 153 / 0.5);
+}
+.story-tap {
+  position: absolute;
+  top: calc(50% - 19px);
+  left: calc(50% - 19px);
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 0.35);
+  box-shadow:
+    inset 0 0 0 2px rgb(255 255 255 / 0.9),
+    0 4px 14px rgb(0 0 0 / 0.25);
+}
+
+/* ------------------------------------------------------------- bento grid */
+
+/* Colour behind the glass, or there'd be nothing for it to blur. */
+.bento {
+  position: relative;
+}
+.bento-light {
+  position: absolute;
+  /* Wider than the grid, but never wider than the screen. */
+  inset: -4rem max(-9rem, calc(50% - 50vw)) -5rem;
+  z-index: -1;
+  pointer-events: none;
+  mask:
+    linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent) intersect,
+    linear-gradient(transparent, #000 16%, #000 84%, transparent);
+  background:
+    radial-gradient(38% 46% at 18% 24%, var(--home-teal), transparent),
+    radial-gradient(34% 42% at 84% 34%, var(--home-cream), transparent),
+    radial-gradient(40% 44% at 74% 86%, var(--home-sage), transparent),
+    radial-gradient(30% 36% at 22% 88%, var(--home-peach), transparent);
+}
+
+.bento-card {
+  position: relative;
+  isolation: isolate;
+  background: color-mix(in srgb, var(--surface) 56%, transparent);
+  backdrop-filter: blur(22px) saturate(1.3);
+  box-shadow:
+    inset 0 0 0 1px var(--glass-edge),
+    0 1px 2px rgb(60 50 30 / 0.05),
+    0 24px 44px -28px rgb(30 70 60 / 0.35);
+}
+/* The 1px edge that lights up near the cursor (--mx and --my are set in
+   FeatureBento), and a faint pool of light inside. */
+.bento-card::before,
+.bento-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 500ms ease;
+}
+.bento-card::before {
+  padding: 1px;
+  background: radial-gradient(
+    300px circle at var(--mx, -300px) var(--my, -300px),
+    var(--home-line) 15%,
+    transparent
+  );
+  mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
+}
+.bento-card::after {
+  z-index: -1;
+  background: radial-gradient(
+    340px circle at var(--mx, -340px) var(--my, -340px),
+    color-mix(in srgb, var(--home-line) 14%, transparent),
+    transparent
+  );
+}
+@media (hover: hover) {
+  .bento:hover .bento-card::before,
+  .bento:hover .bento-card::after {
+    opacity: 1;
+  }
+}
+
+/* The loops. Each part's resting style is a sensible still picture, which is
+   what people who ask for reduced motion see. */
+.level-cycle > *,
+.own-cycle > * {
+  display: flex;
+  grid-area: 1 / 1;
+}
+.level-cycle > :not(:first-child),
+.own-cycle > :first-child,
+.code-hop-2,
+.ask-typing {
+  opacity: 0;
+}
+.live-signal {
+  stroke-dasharray: 0.2 3;
+  stroke-dashoffset: 0.21;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .level-cycle > * {
+    animation: level 9s infinite backwards;
+    animation-delay: var(--lag);
+  }
+  .level-cycle > :nth-child(2) {
+    animation-delay: calc(3s + var(--lag));
+  }
+  .level-cycle > :nth-child(3) {
+    animation-delay: calc(6s + var(--lag));
+  }
+  .live-signal {
+    animation: live-signal 3s infinite ease-in-out;
+  }
+  .code-hop {
+    animation: code-hop 5.6s infinite backwards;
+  }
+  .code-hop-2 {
+    animation-delay: 2.8s;
+  }
+  .code-beam {
+    animation: code-beam 0.9s ease-in-out infinite alternate;
+  }
+  .own-cycle > :first-child {
+    animation: own-before 8s infinite;
+  }
+  .own-cycle > :last-child {
+    animation: own-after 8s infinite;
+  }
+  .secure-pointer {
+    animation: secure-pointer 8s infinite ease-in-out;
+  }
+  .lock-shake {
+    animation: lock-shake 8s infinite;
+  }
+  .ask-out {
+    animation: ask-out 8s infinite;
+  }
+  .ask-typing {
+    animation: ask-typing 8s infinite;
+  }
+  .ask-back {
+    animation: ask-back 8s infinite;
+  }
+}
+
+.bento[data-paused] *,
+.bento[data-away] *,
+.home:has(.bento[data-paused]) .home-air i {
+  animation-play-state: paused;
+}
+
+@keyframes level {
+  0% {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  3%,
+  33% {
+    opacity: 1;
+    transform: none;
+  }
+  36%,
+  100% {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+@keyframes live-signal {
+  0% {
+    stroke-dashoffset: 0.21;
+  }
+  24%,
+  100% {
+    stroke-dashoffset: -1.02;
+  }
+}
+@keyframes code-hop {
+  0% {
+    opacity: 0;
+  }
+  5%,
+  45% {
+    opacity: 1;
+  }
+  50%,
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes code-beam {
+  to {
+    transform: translateY(var(--drop));
+  }
+}
+@keyframes own-before {
+  0%,
+  16% {
+    opacity: 1;
+  }
+  19%,
+  96% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+@keyframes own-after {
+  0%,
+  16% {
+    opacity: 0;
+    transform: scale(0.8);
+  }
+  21%,
+  96% {
+    opacity: 1;
+    transform: none;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes secure-pointer {
+  0%,
+  12% {
+    transform: none;
+  }
+  16% {
+    transform: scale(0.82);
+  }
+  20%,
+  40% {
+    transform: none;
+  }
+  52%,
+  56% {
+    transform: translateY(64px);
+  }
+  59% {
+    transform: translateY(64px) scale(0.82);
+  }
+  63%,
+  78% {
+    transform: translateY(64px);
+  }
+  92%,
+  100% {
+    transform: none;
+  }
+}
+@keyframes lock-shake {
+  0%,
+  58%,
+  70%,
+  100% {
+    transform: none;
+  }
+  60%,
+  64% {
+    transform: rotate(-12deg);
+  }
+  62%,
+  66% {
+    transform: rotate(12deg);
+  }
+}
+@keyframes ask-out {
+  0% {
+    opacity: 0;
+    transform: translateY(12px) scale(0.94);
+  }
+  5%,
+  94% {
+    opacity: 1;
+    transform: none;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes ask-typing {
+  0%,
+  12% {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  16%,
+  36% {
+    opacity: 1;
+    transform: none;
+  }
+  39%,
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes ask-back {
+  0%,
+  38% {
+    opacity: 0;
+    transform: translateY(12px) scale(0.94);
+  }
+  43%,
+  94% {
+    opacity: 1;
+    transform: none;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+/* ---------------------------------------------------------- reduced motion */
+
+@media (prefers-reduced-motion: reduce) {
+  .home-air i,
+  .mask > span,
+  .demo-row,
+  .demo-pulse::after,
+  .ask-dots i,
+  .ask[data-phase]::after,
+  [data-phase="confirmed"] .demo-badge {
+    animation: none;
+  }
+  .home-thumb,
+  .home-swap > *,
+  .home-swap > [data-off],
+  .home-swap > [data-off] .mask > span,
+  .mask > span,
+  .home-marker,
+  .ask,
+  .ask-face,
+  .ask-face[data-on],
+  .ask-tick path,
+  .story-node {
+    transition: none;
+  }
+  .ask[data-phase] {
+    transform: none;
+  }
+}
