@@ -4,6 +4,7 @@ import { Suspense, type ReactNode } from "react";
 import { HandoverChat } from "@/components/HandoverChat";
 import { LiveRefresh } from "@/components/LiveRefresh";
 import { NotificationToggle } from "@/components/NotificationToggle";
+import { CallButton, PhoneCallProvider } from "@/components/PhoneCall";
 import { RedirectionSteps } from "@/components/RedirectionSteps";
 import { ReserveCountdown } from "@/components/ReserveCountdown";
 import { EmptyState, Icon, ListSkeleton, PageHeader, Skeleton } from "@/components/ui";
@@ -11,6 +12,7 @@ import { requireUser } from "@/lib/auth";
 import { getMyPharmacy, type MyPharmacy } from "@/lib/pharmacy";
 import { formatMiles, formatUpdatedAgo } from "@/lib/stock";
 import { createClient } from "@/lib/supabase/server";
+import { loadCallableRequests, loadVoiceCalls, type VoiceCall } from "@/lib/voice-calls";
 import { CloseBroadcastButton, CloseRequestButton } from "./CloseButtons";
 import { RespondButtons } from "./RespondButtons";
 
@@ -57,7 +59,11 @@ async function Requests() {
       {/* Two listeners, because a Realtime filter can only check one column. */}
       <LiveRefresh table="stock_requests" filter={`to_pharmacy_id=eq.${myPharmacy.id}`} />
       <LiveRefresh table="stock_requests" filter={`from_pharmacy_id=eq.${myPharmacy.id}`} />
-      <RequestFeed pharmacy={myPharmacy} />
+      <LiveRefresh table="voice_calls" filter={`from_pharmacy_id=eq.${myPharmacy.id}`} />
+      <LiveRefresh table="voice_calls" filter={`to_pharmacy_id=eq.${myPharmacy.id}`} />
+      <PhoneCallProvider>
+        <RequestFeed pharmacy={myPharmacy} />
+      </PhoneCallProvider>
     </>
   );
 }
@@ -69,17 +75,21 @@ async function loadFeeds(pharmacyId: string) {
   const supabase = await createClient();
   // Database functions do the joining, the distances, the lifecycle state
   // and the sorting (open first, then urgent, then nearest).
-  const [incoming, outgoing] = await Promise.all([
+  const [incoming, outgoing, voiceCalls, callable] = await Promise.all([
     supabase.rpc("incoming_requests", { p_pharmacy_id: pharmacyId }),
     supabase.rpc("outgoing_requests", { p_pharmacy_id: pharmacyId }),
+    loadVoiceCalls(pharmacyId),
+    loadCallableRequests(pharmacyId),
   ]);
   if (incoming.error) throw incoming.error;
   if (outgoing.error) throw outgoing.error;
-  return { incoming: incoming.data, outgoing: outgoing.data };
+  return { incoming: incoming.data, outgoing: outgoing.data, voiceCalls, callable };
 }
 
+type VoiceCalls = Map<string, VoiceCall>;
+
 async function RequestFeed({ pharmacy }: { pharmacy: MyPharmacy }) {
-  const { incoming, outgoing } = await loadFeeds(pharmacy.id);
+  const { incoming, outgoing, voiceCalls, callable } = await loadFeeds(pharmacy.id);
   const now = new Date();
 
   const open = incoming.filter((r) => r.state === "open");
@@ -129,6 +139,7 @@ async function RequestFeed({ pharmacy }: { pharmacy: MyPharmacy }) {
                         </span>
                         <span>{formatUpdatedAgo(r.created_at, now)}</span>
                       </p>
+                      <VoiceCallNote call={voiceCalls.get(r.id)} side="asked" />
                     </div>
                     <span className="mt-1 rounded-full bg-surface-2 p-1 text-muted transition-transform group-open:rotate-90">
                       <Icon name="arrow" className="h-4 w-4" />
@@ -171,6 +182,7 @@ async function RequestFeed({ pharmacy }: { pharmacy: MyPharmacy }) {
                       For {r.from_name}&apos;s patient ·{" "}
                       {r.reserved_until && <ReserveCountdown until={r.reserved_until} />}
                     </p>
+                    <VoiceCallNote call={voiceCalls.get(r.id)} side="asked" />
                   </div>
                   <CloseRequestButton requestId={r.id} reason="dispensed">
                     Prescription downloaded
@@ -206,7 +218,14 @@ async function RequestFeed({ pharmacy }: { pharmacy: MyPharmacy }) {
         ) : (
           <ul className="space-y-3">
             {[...groups.entries()].map(([key, rows]) => (
-              <OutgoingGroup key={key} rows={rows} pharmacyId={pharmacy.id} now={now} />
+              <OutgoingGroup
+                key={key}
+                rows={rows}
+                pharmacyId={pharmacy.id}
+                now={now}
+                voiceCalls={voiceCalls}
+                callable={callable}
+              />
             ))}
           </ul>
         )}
@@ -227,6 +246,7 @@ async function RequestFeed({ pharmacy }: { pharmacy: MyPharmacy }) {
                   <span className="text-muted">
                     for {r.from_name} · {formatUpdatedAgo(r.created_at, now)}
                   </span>
+                  <VoiceCallNote call={voiceCalls.get(r.id)} side="asked" />
                 </span>
                 <StatePill state={r.state} />
               </li>
@@ -242,16 +262,24 @@ function OutgoingGroup({
   rows,
   pharmacyId,
   now,
+  voiceCalls,
+  callable,
 }: {
   rows: Outgoing[];
   pharmacyId: string;
   now: Date;
+  voiceCalls: VoiceCalls;
+  callable: Set<string>;
 }) {
   const first = rows[0];
   const held = rows.filter((r) => r.state === "held");
   const count = (state: string) => rows.filter((r) => r.state === state).length;
   const stillOpen = rows.some((r) => r.state === "open" || r.state === "held");
   const isBroadcast = rows.length > 1 || first.broadcast_id !== null;
+  // Ring each pharmacy once at most, and offer the nearest few.
+  const canCall = rows
+    .filter((r) => r.state === "open" && callable.has(r.id) && !voiceCalls.has(r.id))
+    .slice(0, 3);
 
   return (
     <li className="rounded-[1.25rem] border border-line bg-surface p-5 shadow-card">
@@ -272,6 +300,14 @@ function OutgoingGroup({
               .filter(Boolean)
               .join(" · ")}
           </p>
+          {rows.map((r) => (
+            <VoiceCallNote
+              key={r.id}
+              call={voiceCalls.get(r.id)}
+              side="asking"
+              pharmacyName={isBroadcast ? r.to_name : undefined}
+            />
+          ))}
         </div>
         {isBroadcast ? (
           <span className="rounded-full bg-surface-2 px-2.5 py-0.5 text-xs font-semibold text-muted">
@@ -326,6 +362,29 @@ function OutgoingGroup({
         </ul>
       )}
 
+      {canCall.length > 0 && (
+        <div className="mt-4 rounded-2xl bg-surface-2 p-4">
+          <p className="text-sm font-semibold">No answer yet? Let our AI ring them</p>
+          <p className="mt-0.5 text-xs text-muted">
+            It asks if they have it and can hold one. This is a demo: you play the pharmacy, and no
+            real phone rings.
+          </p>
+          <div className="mt-3 flex flex-wrap gap-2">
+            {canCall.map((r) => (
+              <CallButton
+                key={r.id}
+                request={{
+                  requestId: r.id,
+                  pharmacyName: r.to_name,
+                  pharmacyPhone: r.to_phone,
+                  medicine: r.medicine_name,
+                }}
+              />
+            ))}
+          </div>
+        </div>
+      )}
+
       {stillOpen && (
         <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-3">
           <p className="text-xs text-muted">
@@ -349,6 +408,44 @@ function packText(r: { pack_size: number | null; quantity: number | null }): str
   if (!r.quantity && !r.pack_size) return "";
   const packs = r.quantity ?? 1;
   return `${packs} ${packs === 1 ? "pack" : "packs"}${r.pack_size ? ` of ${r.pack_size}` : ""}`;
+}
+
+/**
+ * Shown when NearShelf Voice (an AI phone call) answered a request.
+ * "asking": the pharmacy that sent it. "asked": the pharmacy that was called.
+ */
+function VoiceCallNote({
+  call,
+  side,
+  pharmacyName,
+}: {
+  call: VoiceCall | undefined;
+  side: "asking" | "asked";
+  pharmacyName?: string;
+}) {
+  if (!call) return null;
+  const level = call.stock_level === "low" ? " (running low)" : "";
+  let text: string;
+  if (side === "asked") {
+    text = "Answered for you by an AI phone call";
+    if (call.stock_level !== "out_of_stock" && !call.hold) {
+      text = `On an AI phone call you said you have it${level} but couldn't hold one`;
+    }
+  } else {
+    const who = pharmacyName ? `${pharmacyName} has` : "They have";
+    text = "Answered by an AI phone call";
+    if (pharmacyName) text = `${pharmacyName} answered by an AI phone call`;
+    if (call.stock_level !== "out_of_stock" && !call.hold) {
+      text = `AI phone call: ${who} it${level}, but couldn't hold one. Ring them to arrange it.`;
+    }
+  }
+  // A span (shown as a block), because it also sits inside other spans.
+  return (
+    <span className="mt-1.5 flex items-center gap-1.5 text-xs font-medium text-accent">
+      <Icon name="phone" className="h-3.5 w-3.5 shrink-0" />
+      {text}
+    </span>
+  );
 }
 
 function UrgentBadge() {

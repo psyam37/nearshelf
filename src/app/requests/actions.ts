@@ -10,7 +10,8 @@ import { getMyPharmacy } from "@/lib/pharmacy";
 import { notifyConfirmed, notifyNewRequest } from "@/lib/request-notifications";
 import { METRES_PER_MILE, broadcastSchema, stockRequestSchema } from "@/lib/schemas";
 import { createClient } from "@/lib/supabase/server";
-import type { RequestStatus } from "@/lib/types";
+import { STOCK_LEVELS, type RequestStatus } from "@/lib/types";
+import { recordCallAnswer, type SaveResult } from "@/lib/voice-calls";
 
 export type ActionState =
   { status: "idle" } | { status: "done" } | { status: "error"; message: string };
@@ -195,6 +196,31 @@ export async function respondToRequest(
 
   refresh();
   return { status: "done" };
+}
+
+const callAnswerSchema = z
+  .object({ requestId: z.uuid(), level: z.enum(STOCK_LEVELS), hold: z.boolean() })
+  .refine((a) => !(a.hold && a.level === "out_of_stock"));
+
+/**
+ * Saves what a demo pharmacy said on an AI phone call about a request my
+ * pharmacy sent. The rules are in lib/voice-calls.ts and in the database.
+ */
+export async function saveCallAnswer(
+  answer: z.input<typeof callAnswerSchema>,
+): Promise<SaveResult> {
+  const user = await getCurrentUser();
+  const myPharmacy = user && (await getMyPharmacy());
+  if (!user || !myPharmacy) return { ok: false, message: "Please sign in again." };
+
+  const parsed = callAnswerSchema.safeParse(answer);
+  if (!parsed.success) return { ok: false, message: "That answer wasn't valid." };
+  const { requestId, level, hold } = parsed.data;
+
+  const result = await recordCallAnswer(myPharmacy.id, requestId, { level, hold });
+  if (result.ok && result.state === "held") after(() => notifyConfirmed(requestId, user.id));
+  refresh();
+  return result;
 }
 
 const closeSchema = z.object({

@@ -163,6 +163,7 @@ export type Database = {
           postcode: string
           share_with_clinicians: boolean
           town: string
+          voice_calls_allowed: boolean
         }
         Insert: {
           address_line: string
@@ -176,6 +177,7 @@ export type Database = {
           postcode: string
           share_with_clinicians?: boolean
           town: string
+          voice_calls_allowed?: boolean
         }
         Update: {
           address_line?: string
@@ -189,6 +191,7 @@ export type Database = {
           postcode?: string
           share_with_clinicians?: boolean
           town?: string
+          voice_calls_allowed?: boolean
         }
         Relationships: []
       }
@@ -599,6 +602,58 @@ export type Database = {
           },
         ]
       }
+      voice_calls: {
+        Row: {
+          called_at: string
+          from_pharmacy_id: string
+          hold: boolean
+          id: string
+          request_id: string
+          stock_level: Database["public"]["Enums"]["stock_level"]
+          to_pharmacy_id: string
+        }
+        Insert: {
+          called_at?: string
+          from_pharmacy_id: string
+          hold: boolean
+          id?: string
+          request_id: string
+          stock_level: Database["public"]["Enums"]["stock_level"]
+          to_pharmacy_id: string
+        }
+        Update: {
+          called_at?: string
+          from_pharmacy_id?: string
+          hold?: boolean
+          id?: string
+          request_id?: string
+          stock_level?: Database["public"]["Enums"]["stock_level"]
+          to_pharmacy_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "voice_calls_from_pharmacy_id_fkey"
+            columns: ["from_pharmacy_id"]
+            isOneToOne: false
+            referencedRelation: "pharmacies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "voice_calls_request_id_fkey"
+            columns: ["request_id"]
+            isOneToOne: false
+            referencedRelation: "stock_requests"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "voice_calls_to_pharmacy_id_fkey"
+            columns: ["to_pharmacy_id"]
+            isOneToOne: false
+            referencedRelation: "pharmacies"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       weekly_reports: {
         Row: {
           created_at: string
@@ -804,6 +859,14 @@ export type Database = {
       reconfirm_stock: { Args: { p_pharmacy_id: string }; Returns: number }
       refresh_demo_data: { Args: never; Returns: Json }
       refresh_demo_stock_times: { Args: never; Returns: number }
+      record_voice_answer: {
+        Args: {
+          p_hold: boolean
+          p_level: Database["public"]["Enums"]["stock_level"]
+          p_request_id: string
+        }
+        Returns: string
+      }
       reject_pilot_request: {
         Args: { p_request_id: string }
         Returns: undefined
@@ -855,6 +918,18 @@ export type Database = {
         Returns: undefined
       }
       stock_verified_window: { Args: never; Returns: string }
+      voice_call_queue: {
+        Args: never
+        Returns: {
+          created_at: string
+          from_name: string
+          medicine_form: string
+          medicine_name: string
+          medicine_strength: string
+          request_id: string
+          to_name: string
+        }[]
+      }
       weekly_report_stats: {
         Args: { p_from: string; p_to: string }
         Returns: Json
