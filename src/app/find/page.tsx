@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 // Public: no sign-in, and nothing about the visitor is stored.
 export default function FindPage() {
   return (
-    <main className="mx-auto w-full max-w-3xl flex-1 px-4 py-10 sm:px-6">
+    <main data-tone="patient" className="mx-auto w-full max-w-3xl flex-1 px-4 py-10 sm:px-6">
       <PageHeader
         eyebrow="For patients"
         title="Find your medicine nearby"

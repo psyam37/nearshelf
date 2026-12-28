@@ -36,7 +36,7 @@ export default function InstallPage() {
       <InstallApp />
 
       <section className="mt-12">
-        <h2 className="text-lg font-semibold">After installing</h2>
+        <h2 className="text-xl font-semibold tracking-tight">After installing</h2>
         <div className="mt-4 grid gap-4 md:grid-cols-3">
           {AFTER.map((item) => (
             <Card key={item.title} className="p-5">

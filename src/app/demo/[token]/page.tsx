@@ -51,9 +51,9 @@ async function DemoInvite({ params }: Pick<PageProps<"/demo/[token]">, "params">
   const firstName = request.contact_name.split(" ")[0];
 
   return (
-    <Card className="p-6 sm:p-8">
+    <Card raised className="p-6 sm:p-8">
       <LogoMark className="h-12 w-12" />
-      <h1 className="mt-5 text-2xl font-semibold tracking-tight">
+      <h1 className="mt-5 text-[26px] leading-tight font-semibold tracking-[-0.02em]">
         Hi {firstName}, your demo is ready
       </h1>
       <p className="mt-2 text-muted">

@@ -11,7 +11,10 @@ import { createClient } from "@/lib/supabase/server";
 export function SiteHeader() {
   return (
     <header className="sticky top-0 z-[500] border-b border-line bg-canvas/80 backdrop-blur-lg">
-      <nav className="mx-auto flex h-16 max-w-5xl items-center justify-between gap-3 px-4 sm:px-6">
+      <nav
+        aria-label="Main"
+        className="group/nav mx-auto flex h-16 max-w-5xl items-center justify-between gap-2 px-4 sm:gap-3 sm:px-6"
+      >
         <Link href="/" aria-label="NearShelf home" className="shrink-0">
           <Logo />
         </Link>
@@ -64,7 +67,7 @@ async function AccountLinks() {
 
   // On phones the labels hide and only the icons show, so it all fits.
   return (
-    <div className="flex items-center gap-0.5 sm:gap-1">
+    <div className="flex items-center sm:gap-1">
       <NavLink href="/search">
         <Icon name="search" className="h-[18px] w-[18px]" />
         <span className="hidden sm:inline">Search</span>
@@ -97,11 +100,11 @@ async function AccountLinks() {
           <span className="hidden sm:inline">Admin</span>
         </NavLink>
       )}
-      <form action={signOut} className="ml-1 border-l border-line pl-1.5 sm:ml-2 sm:pl-2">
+      <form action={signOut} className="ml-0.5 border-l border-line pl-0.5 sm:ml-2 sm:pl-2">
         <button
           type="submit"
           title={user.email ? `Sign out ${user.email}` : "Sign out"}
-          className="inline-flex items-center gap-1.5 rounded-lg px-2 py-1.5 text-sm font-medium text-muted transition-colors hover:bg-surface-2 hover:text-ink"
+          className="inline-flex items-center gap-1.5 press rounded-full px-2 py-2 text-sm font-medium text-muted hover:bg-surface-2 hover:text-ink"
         >
           <Icon name="logout" className="h-[18px] w-[18px]" />
           <span className="sr-only">Sign out</span>

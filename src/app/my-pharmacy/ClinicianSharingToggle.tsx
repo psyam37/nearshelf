@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
+import { SwitchTrack } from "@/components/ui";
 import { setClinicianSharing, type ListingState } from "./actions";
 
 interface ClinicianSharingToggleProps {
@@ -25,17 +26,7 @@ export function ClinicianSharingToggle({ pharmacyId, shared }: ClinicianSharingT
         disabled={pending}
         className="inline-flex items-center gap-3 text-sm font-medium disabled:opacity-60"
       >
-        <span
-          className={`relative h-6 w-11 shrink-0 rounded-full transition-colors ${
-            shared ? "bg-brand-600" : "bg-silver-300 dark:bg-silver-700"
-          }`}
-        >
-          <span
-            className={`absolute top-0.5 h-5 w-5 rounded-full bg-white shadow transition-all ${
-              shared ? "left-[22px]" : "left-0.5"
-            }`}
-          />
-        </span>
+        <SwitchTrack on={shared} />
         <span className="text-left">
           {shared
             ? "Verified GP practice and locum pharmacists can see our stock levels"

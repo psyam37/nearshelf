@@ -106,7 +106,7 @@ async function RequestFeed({ pharmacy }: { pharmacy: MyPharmacy }) {
             {open.map((r) => (
               <li key={r.id}>
                 {/* Tap to reveal the answer buttons, so a stray tap can't send one. */}
-                <details className="group rounded-2xl border border-line bg-surface shadow-sm open:border-brand-300 open:ring-4 open:ring-brand-500/5">
+                <details className="fold group rounded-[1.25rem] border border-line bg-surface shadow-card transition-shadow open:shadow-lift open:border-brand-300 dark:open:border-brand-700 open:ring-4 open:ring-brand-500/5">
                   <summary className="flex cursor-pointer list-none items-start gap-3 p-4 sm:p-5 [&::-webkit-details-marker]:hidden">
                     <div className="min-w-0 flex-1">
                       <p className="flex flex-wrap items-center gap-2">
@@ -156,7 +156,7 @@ async function RequestFeed({ pharmacy }: { pharmacy: MyPharmacy }) {
             {holding.map((r) => (
               <li
                 key={r.id}
-                className="rounded-2xl border border-brand-200 bg-surface p-5 shadow-sm dark:border-brand-800"
+                className="rounded-[1.25rem] border border-brand-200 bg-surface p-5 shadow-card dark:border-brand-800"
               >
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div className="min-w-0">
@@ -216,7 +216,7 @@ async function RequestFeed({ pharmacy }: { pharmacy: MyPharmacy }) {
       {history.length > 0 && (
         <section>
           <SectionTitle>Answered</SectionTitle>
-          <ul className="divide-y divide-line overflow-hidden rounded-2xl border border-line bg-surface shadow-sm">
+          <ul className="divide-y divide-line overflow-hidden rounded-[1.25rem] border border-line bg-surface shadow-card">
             {history.map((r) => (
               <li
                 key={r.id}
@@ -254,7 +254,7 @@ function OutgoingGroup({
   const isBroadcast = rows.length > 1 || first.broadcast_id !== null;
 
   return (
-    <li className="rounded-2xl border border-line bg-surface p-5 shadow-sm">
+    <li className="rounded-[1.25rem] border border-line bg-surface p-5 shadow-card">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
           <p className="flex flex-wrap items-center gap-2 font-semibold">
@@ -362,7 +362,7 @@ function UrgentBadge() {
 
 function SectionTitle({ children, count }: { children: ReactNode; count?: number }) {
   return (
-    <h2 className="mb-3 flex items-center gap-2 text-lg font-semibold">
+    <h2 className="mb-3 flex items-center gap-2 text-xl font-semibold tracking-tight">
       {children}
       {count !== undefined && count > 0 && (
         <span className="rounded-full bg-rose-600 px-2 text-xs leading-5 font-bold text-white">

@@ -1,7 +1,7 @@
 // Small shared building blocks, so every page looks like the same app.
 // No hooks or browser APIs here: these work in Server and Client Components.
 
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 
 /* ---------------------------------------------------------------- buttons */
 
@@ -9,15 +9,28 @@ import type { ReactNode } from "react";
 // `button.fancy` is a type error.
 export const button = {
   primary:
-    "inline-flex items-center justify-center gap-2 rounded-xl bg-brand-700 px-4 py-2.5 text-sm font-semibold text-white shadow-sm shadow-brand-900/20 transition-colors hover:bg-brand-800 dark:bg-brand-600 dark:hover:bg-brand-500 disabled:pointer-events-none disabled:opacity-60",
+    "inline-flex items-center justify-center gap-2 rounded-xl bg-brand-700 px-4 py-2.5 text-sm font-semibold text-white shadow-key hover:bg-brand-800 dark:bg-brand-600 dark:hover:bg-brand-500 disabled:pointer-events-none disabled:opacity-60",
   secondary:
-    "inline-flex items-center justify-center gap-2 rounded-xl border border-line bg-surface px-4 py-2.5 text-sm font-semibold text-ink shadow-sm transition-colors hover:bg-surface-2 disabled:pointer-events-none disabled:opacity-60",
+    "inline-flex items-center justify-center gap-2 rounded-xl border border-line bg-surface press px-4 py-2.5 text-sm font-semibold text-ink shadow-card hover:bg-surface-2 disabled:pointer-events-none disabled:opacity-60",
   small:
-    "inline-flex items-center justify-center gap-1.5 rounded-lg border border-line bg-surface px-3 py-1.5 text-xs font-semibold text-ink transition-colors hover:bg-surface-2 disabled:pointer-events-none disabled:opacity-60",
+    "press inline-flex min-h-9 items-center justify-center gap-1.5 rounded-[10px] border border-line bg-surface px-3 py-1.5 text-xs font-semibold text-ink hover:bg-surface-2 disabled:pointer-events-none disabled:opacity-60",
 } as const;
 
 export const input =
-  "w-full rounded-xl border border-line bg-surface px-3.5 py-2.5 text-base text-ink shadow-sm outline-none transition placeholder:text-muted/70 focus:border-brand-500 focus:ring-4 focus:ring-brand-500/15";
+  "w-full rounded-xl border border-line bg-surface px-3.5 py-2.5 text-base text-ink shadow-[inset_0_1px_2px_rgb(60_50_30/0.05)] outline-none transition placeholder:text-muted/70 focus:border-brand-500 focus:ring-4 focus:ring-brand-500/15";
+
+/** The white card everything sits on. Add your own padding. */
+export const panel = "rounded-[1.25rem] border border-line bg-surface shadow-card";
+/** For a page that is one card: rounder, and standing further off the paper. */
+const raisedPanel = "rounded-3xl border border-line bg-surface shadow-lift";
+
+/** A choice shaped like a pill: pass whether it's the chosen one. */
+export const pill = (chosen: boolean) =>
+  `press rounded-full border px-3.5 py-2 text-sm font-semibold ${
+    chosen
+      ? "border-brand-600 bg-brand-50 text-brand-800 dark:bg-brand-950 dark:text-brand-200"
+      : "border-line bg-surface text-muted hover:bg-surface-2"
+  }`;
 
 /* ------------------------------------------------------------------ icons */
 
@@ -88,7 +101,8 @@ export function Logo() {
   return (
     <span className="flex items-center gap-2.5">
       <LogoMark />
-      <span className="text-[17px] font-semibold tracking-tight">
+      {/* On the smallest phones a signed-in menu needs the room. */}
+      <span className="text-[17px] font-semibold tracking-tight group-has-[form]/nav:max-[359px]:hidden">
         Near<span className="text-brand-700 dark:text-brand-300">Shelf</span>
       </span>
     </span>
@@ -111,30 +125,85 @@ export function PageHeader({ eyebrow, title, description, actions }: PageHeaderP
         {eyebrow && (
           <p className="text-xs font-semibold tracking-[0.14em] text-accent uppercase">{eyebrow}</p>
         )}
-        <h1 className="mt-1.5 text-3xl font-semibold tracking-tight text-balance sm:text-[34px]">
-          {title}
+        <h1 className="mt-2 text-[32px] leading-[1.1] font-semibold tracking-[-0.03em] text-balance sm:text-[42px]">
+          <span className="mask" data-quick>
+            <span>{title}</span>
+          </span>
         </h1>
-        {description && <p className="mt-2 max-w-prose text-muted">{description}</p>}
+        {description && (
+          <p className="mt-3 max-w-prose leading-relaxed text-pretty text-muted">{description}</p>
+        )}
       </div>
       {actions && <div className="shrink-0">{actions}</div>}
     </header>
   );
 }
 
-export function Card({ children, className = "" }: { children: ReactNode; className?: string }) {
+export function Card({
+  children,
+  className = "",
+  raised = false,
+}: {
+  children: ReactNode;
+  className?: string;
+  raised?: boolean;
+}) {
+  return <div className={`${raised ? raisedPanel : panel} ${className}`}>{children}</div>;
+}
+
+/** A number in a green circle. */
+export function StepNumber({ n }: { n: number }) {
   return (
-    <div className={`rounded-2xl border border-line bg-surface shadow-sm ${className}`}>
-      {children}
-    </div>
+    <span
+      className="step-node text-xs dark:bg-brand-600"
+      style={{ "--node": "1.625rem" } as CSSProperties}
+    >
+      {n}
+    </span>
+  );
+}
+
+/** Numbered steps joined by a green thread, like "How it works" on the home page. */
+export function Steps({ steps }: { steps: { title: string; body?: ReactNode }[] }) {
+  return (
+    <ol className="steps text-sm" style={{ "--node": "1.625rem" } as CSSProperties}>
+      {steps.map((step, i) => (
+        <li key={step.title}>
+          <StepNumber n={i + 1} />
+          <div className="min-w-0 pt-0.5">
+            <p className={step.body ? "font-semibold" : ""}>{step.title}</p>
+            {step.body && <p className="mt-0.5 text-muted">{step.body}</p>}
+          </div>
+        </li>
+      ))}
+    </ol>
+  );
+}
+
+/** The drawing of an on/off switch. The button around it does the work. */
+export function SwitchTrack({ on }: { on: boolean }) {
+  return (
+    <span
+      aria-hidden
+      className={`relative h-6 w-11 shrink-0 rounded-full transition-colors ${
+        on ? "bg-brand-600" : "bg-silver-400 dark:bg-silver-700"
+      }`}
+    >
+      <span
+        className={`thumb absolute top-0.5 left-0.5 h-5 w-5 rounded-full bg-white shadow ${
+          on ? "translate-x-5" : ""
+        }`}
+      />
+    </span>
   );
 }
 
 /** A dashed box for "nothing here yet" messages. */
 export function EmptyState({ icon, children }: { icon?: IconName; children: ReactNode }) {
   return (
-    <div className="flex flex-col items-center gap-3 rounded-2xl border border-dashed border-line px-6 py-10 text-center text-sm text-muted">
+    <div className="flex flex-col items-center gap-3 rounded-[1.25rem] border border-dashed border-silver-300 bg-surface/50 px-6 py-10 dark:border-line text-center text-sm text-muted">
       {icon && (
-        <span className="rounded-full bg-surface-2 p-3 text-accent">
+        <span className="rounded-full bg-surface p-3 text-accent shadow-card ring-1 ring-line">
           <Icon name={icon} className="h-5 w-5" />
         </span>
       )}

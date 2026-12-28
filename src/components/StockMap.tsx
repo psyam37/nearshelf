@@ -98,7 +98,10 @@ export default function StockMap({ origin, results }: StockMapProps) {
   }, [pointsKey]);
 
   return (
-    <div ref={containerRef} className="z-0 h-80 w-full rounded-2xl border border-line shadow-sm" />
+    <div
+      ref={containerRef}
+      className="z-0 h-80 w-full rounded-[1.25rem] border border-line shadow-card"
+    />
   );
 }
 

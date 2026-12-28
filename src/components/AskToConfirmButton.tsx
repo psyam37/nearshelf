@@ -16,7 +16,10 @@ export function AskToConfirmButton({ toPharmacyId, medicineId }: AskToConfirmBut
 
   if (state.status === "done") {
     return (
-      <span className="inline-flex items-center gap-1 text-xs font-semibold text-accent">
+      <span
+        role="status"
+        className="pop inline-flex items-center gap-1 text-xs font-semibold text-accent"
+      >
         <Icon name="check" className="h-4 w-4" />
         Request sent
       </span>

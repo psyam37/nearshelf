@@ -137,7 +137,7 @@ async function PharmacyStock({ pharmacy, role }: PharmacyStockProps) {
 
       {role === "manager" && (
         <section className="mt-10">
-          <h2 className="mb-1 text-lg font-semibold">Staff applications</h2>
+          <h2 className="mb-1 text-xl font-semibold tracking-tight">Staff applications</h2>
           <p className="mb-3 text-sm text-muted">
             People asking to join {pharmacy.name}. Check each GPhC number before approving.
           </p>
@@ -148,7 +148,7 @@ async function PharmacyStock({ pharmacy, role }: PharmacyStockProps) {
       )}
 
       <section className="mt-10">
-        <h2 className="mb-1 text-lg font-semibold">Shown to patients</h2>
+        <h2 className="mb-1 text-xl font-semibold tracking-tight">Shown to patients</h2>
         <p className="mb-3 text-sm text-muted">
           Medicines you switch on below appear on the public{" "}
           <Link href="/find" className="font-medium text-accent underline">
@@ -186,7 +186,7 @@ async function PharmacyStock({ pharmacy, role }: PharmacyStockProps) {
       </section>
 
       <section className="mt-10">
-        <h2 className="mb-1 text-lg font-semibold">Shown to GP practices</h2>
+        <h2 className="mb-1 text-xl font-semibold tracking-tight">Shown to GP practices</h2>
         <p className="mb-3 text-sm text-muted">
           Pharmacists at GP practices, and locums, can register with their GPhC number to see which
           pharmacies have a medicine, so they can send patients and prescriptions to you first. They
@@ -204,8 +204,8 @@ async function PharmacyStock({ pharmacy, role }: PharmacyStockProps) {
         <StockImportCard pharmacyId={pharmacy.id} />
       </div>
 
-      <h2 className="mt-10 mb-3 text-lg font-semibold">Stock levels</h2>
-      <ul className="divide-y divide-line overflow-hidden rounded-2xl border border-line bg-surface shadow-sm">
+      <h2 className="mt-10 mb-3 text-xl font-semibold tracking-tight">Stock levels</h2>
+      <ul className="divide-y divide-line overflow-hidden rounded-[1.25rem] border border-line bg-surface shadow-card">
         {medicines.data.map((medicine) => {
           const row = stockByMedicine.get(medicine.id);
           const unverified = row

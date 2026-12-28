@@ -6,7 +6,7 @@ import { useEffect, useId, useState, type KeyboardEvent } from "react";
 import type { BarcodeLookupResponse } from "@/app/api/barcodes/[gtin]/route";
 import type { MedicineSearchResponse } from "@/app/api/medicines/route";
 import { useDebouncedValue } from "@/hooks/useDebouncedValue";
-import { Icon, button } from "@/components/ui";
+import { Icon, button, input } from "@/components/ui";
 import { GTIN_PATTERN } from "@/lib/gtin";
 import type { Medicine } from "@/lib/types";
 
@@ -159,11 +159,11 @@ export function MedicineSearch({ onSelect }: MedicineSearchProps) {
           onFocus={() => setOpen(true)}
           onBlur={() => setOpen(false)}
           onKeyDown={handleKeyDown}
-          className="min-w-0 flex-1 rounded-xl border border-line bg-surface py-2.5 pr-3.5 pl-10 text-base shadow-sm outline-none placeholder:text-muted/70 focus:border-brand-500 focus:ring-4 focus:ring-brand-500/15"
+          className={`${input} min-w-0 flex-1 pl-10`}
         />
 
         {showList && (
-          <div className="absolute top-full z-10 mt-2 w-full overflow-hidden rounded-xl border border-line bg-surface shadow-xl shadow-brand-950/10">
+          <div className="absolute top-full z-10 mt-2 w-full overflow-hidden rounded-2xl border border-line bg-surface shadow-lift">
             {isBarcode ? (
               <p className="px-3 py-2.5 text-sm text-muted">
                 Press Enter to look up barcode {trimmed}
@@ -230,7 +230,7 @@ export function MedicineSearch({ onSelect }: MedicineSearchProps) {
       )}
 
       {selected && (
-        <div className="mt-3 flex items-start gap-3 rounded-xl border border-brand-200 bg-brand-50 p-4 dark:border-brand-800 dark:bg-brand-950">
+        <div className="pop mt-3 flex items-start gap-3 rounded-2xl border border-brand-200 bg-brand-50 p-4 dark:border-brand-800 dark:bg-brand-950">
           <span className="mt-0.5 rounded-full bg-brand-700 p-1 text-white dark:bg-brand-500">
             <Icon name="check" className="h-3.5 w-3.5" />
           </span>

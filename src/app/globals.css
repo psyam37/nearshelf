@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 /* -----------------------------------------------------------------------------
-   NearShelf design tokens: white, silver and green, taken from the logo.
+   NearShelf design tokens: warm paper, white cards and the logo's green.
    Components use these names (bg-surface, text-muted, border-line,
    bg-brand-700, text-silver-500…) instead of raw colours, so the look changes
    here in one place, and dark mode is just a second set of values.
@@ -38,24 +38,137 @@
 }
 
 :root {
-  --canvas: #f5f7f6; /* page background: the lightest silver */
+  --canvas: #faf8f2; /* page background: warm paper */
   --surface: #ffffff; /* cards: white */
-  --surface-2: #eef2f0; /* hover, inset areas */
-  --line: #dfe5e2; /* borders: silver */
+  --surface-2: #f3f1e9; /* hover, inset areas */
+  --line: #e5e2d7; /* borders */
   --ink: #0e1d17; /* main text: near-black green */
-  --muted: #5d6a65; /* secondary text */
+  --muted: #515c57; /* secondary text */
   --accent: #1c5841; /* links and highlights: brand-700 */
+
+  /* Soft light behind every page: sage and teal for staff, sunnier for patients. */
+  --tint-sage: #d0e4d0;
+  --tint-teal: #c0e2de;
+  --tint-cream: #fbeed6;
+  --tint-peach: #f8d8bf;
+  --marker-staff: #bfe3dc;
+  --marker-patient: #fbd9b8;
+  --warm-accent: #8f4a2b;
+  --thread: #2fa17a; /* the green line that joins steps */
+  --glass-edge: rgb(255 255 255 / 0.9);
+  --grain: 0.5;
+  --paper: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .42 0 0 0 0 .38 0 0 0 0 .28 0 0 0 .55 -.17'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+
+  /* Real damped-spring curves, sampled. `press` overshoots, `settle` barely. */
+  --spring-press: linear(
+    0,
+    0.104,
+    0.34,
+    0.61,
+    0.849,
+    1.023,
+    1.124,
+    1.162,
+    1.153,
+    1.118,
+    1.075,
+    1.034,
+    1.002,
+    0.983,
+    0.974,
+    0.974,
+    0.979,
+    0.986,
+    0.993,
+    0.999,
+    1.002,
+    1.004,
+    1.004,
+    1.004,
+    1.003,
+    1.001,
+    1
+  );
+  --spring-settle: linear(
+    0,
+    0.053,
+    0.175,
+    0.324,
+    0.476,
+    0.613,
+    0.729,
+    0.822,
+    0.892,
+    0.943,
+    0.977,
+    0.999,
+    1.012,
+    1.018,
+    1.02,
+    1.019,
+    1.017,
+    1.014,
+    1.011,
+    1.008,
+    1.006,
+    1.004,
+    1.002,
+    1.001,
+    1
+  );
+
+  /* Livelier, for the audience switch. */
+  --spring-toggle: linear(
+    0,
+    0.081,
+    0.264,
+    0.479,
+    0.68,
+    0.844,
+    0.961,
+    1.035,
+    1.073,
+    1.084,
+    1.077,
+    1.062,
+    1.045,
+    1.028,
+    1.014,
+    1.004,
+    0.997,
+    0.994,
+    0.993,
+    0.993,
+    0.995,
+    0.996,
+    0.998,
+    0.999,
+    1
+  );
+  /* The same curve as GSAP's power4.out. */
+  --power4-out: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --canvas: #0a110e;
+    --canvas: #0e120f;
     --surface: #101915;
-    --surface-2: #17221d;
-    --line: #23302a;
+    --surface-2: #1a221d;
+    --line: #28322c;
     --ink: #e6eeea;
-    --muted: #93a39c;
+    --muted: #9ca9a2;
     --accent: #84c5a6; /* brand-300: readable on dark */
+
+    --tint-sage: #1d3a2b;
+    --tint-teal: #123c3b;
+    --tint-cream: #2a2618;
+    --tint-peach: #43291a;
+    --marker-staff: #17504c;
+    --marker-patient: #63391f;
+    --warm-accent: #f0b48f;
+    --thread: #5cc79e;
+    --glass-edge: rgb(255 255 255 / 0.09);
+    --grain: 0.35;
   }
 }
 
@@ -69,6 +182,14 @@
   --color-accent: var(--accent);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
+
+  --shadow-card: 0 1px 2px rgb(60 50 30 / 0.05), 0 10px 24px -16px rgb(40 60 45 / 0.22);
+  --shadow-lift:
+    0 1px 2px rgb(60 50 30 / 0.06), 0 12px 24px -8px rgb(40 60 45 / 0.12),
+    0 40px 70px -24px rgb(30 70 60 / 0.28);
+  --shadow-key:
+    inset 0 1px 0 rgb(255 255 255 / 0.14), 0 1px 2px rgb(8 32 26 / 0.25),
+    0 8px 18px -10px rgb(28 88 65 / 0.7);
 }
 
 /* The logo's own gradient, for brand panels and buttons. */
@@ -84,8 +205,219 @@
 }
 
 body {
+  position: relative;
+  isolation: isolate;
   background: var(--canvas);
   color: var(--ink);
+}
+
+/* ------------------------------------------------- the light behind a page */
+
+/* Still, unlike the home page's: these are pages people work on all day. */
+body::before,
+body::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+body::before {
+  --left: var(--tint-sage);
+  --right: var(--tint-teal);
+  height: min(46rem, 100%);
+  mask-image: linear-gradient(#000 35%, transparent);
+  background:
+    radial-gradient(min(48rem, 105vw) 32rem at 4% 0%, var(--left), transparent),
+    radial-gradient(min(46rem, 95vw) 34rem at 100% 14%, var(--right), transparent),
+    radial-gradient(40rem 26rem at 55% 0%, var(--tint-cream), transparent);
+}
+body::after {
+  opacity: var(--grain);
+  background-image: var(--paper);
+  background-size: 220px;
+}
+/* Next keeps pages you've left in the document (hidden) so Back is instant,
+   hence the :not(). */
+body:has(> main[data-tone="patient"]:not([style*="display: none"]))::before {
+  --left: var(--tint-cream);
+  --right: var(--tint-peach);
+}
+/* The home page paints its own. */
+body:has(> main.home:not([style*="display: none"]))::before,
+body:has(> main.home:not([style*="display: none"]))::after {
+  display: none;
+}
+
+/* --------------------------------------------------------------- movement */
+
+/* Everything here answers something you did, or happens once as a page opens,
+   and never delays what you came for. All off for reduced motion (at the end). */
+
+/* A heading line rises from behind an invisible edge. The padding leaves room
+   for the tails of letters like p and y. */
+.mask {
+  display: block;
+  overflow: hidden;
+  padding: 0.04em 0.06em 0.16em;
+  margin: -0.04em -0.06em -0.16em;
+}
+.mask > span {
+  display: block;
+  animation: mask-rise 1.2s var(--power4-out) calc(100ms + var(--row, 0) * 130ms) backwards;
+}
+/* Quicker on working pages than on the home page. */
+.mask[data-quick] > span {
+  animation-duration: 700ms;
+  animation-delay: 0ms;
+}
+@keyframes mask-rise {
+  from {
+    transform: translateY(115%);
+  }
+}
+
+/* Buttons give a little when pressed, then spring back. */
+@utility press {
+  transition:
+    transform 550ms var(--spring-press),
+    background-color 200ms ease,
+    border-color 200ms ease,
+    color 200ms ease;
+  @media (hover: hover) {
+    &:hover {
+      transform: translateY(-1px);
+    }
+  }
+  &:active {
+    transform: scale(0.97);
+    transition-duration: 90ms;
+    transition-timing-function: ease-out;
+  }
+}
+
+/* The sliding part of a switch. */
+@utility thumb {
+  transition:
+    transform 600ms var(--spring-toggle),
+    background-color 250ms ease;
+}
+
+/* Results arrive one after another, quickly. */
+.settle > * {
+  animation: settle 550ms var(--spring-settle) backwards;
+}
+.settle > :nth-child(2) {
+  animation-delay: 45ms;
+}
+.settle > :nth-child(3) {
+  animation-delay: 90ms;
+}
+.settle > :nth-child(4) {
+  animation-delay: 135ms;
+}
+.settle > :nth-child(n + 5) {
+  animation-delay: 180ms;
+}
+@keyframes settle {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+
+/* "Done": the confirmation pops in where the button was. */
+.pop {
+  animation: pop 600ms var(--spring-press) backwards;
+}
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: scale(0.85);
+  }
+}
+
+/* Tap-to-open cards unfold, in browsers that can animate it. */
+.fold {
+  interpolate-size: allow-keywords;
+}
+.fold::details-content {
+  height: 0;
+  overflow: clip;
+  transition:
+    height 380ms var(--power4-out),
+    content-visibility 380ms allow-discrete;
+}
+.fold[open]::details-content {
+  height: auto;
+}
+
+/* Numbered steps, joined by a green thread. */
+.steps > li {
+  position: relative;
+  display: flex;
+  gap: 0.875rem;
+}
+.steps > li:not(:last-child) {
+  padding-bottom: 1.25rem;
+}
+.steps > li:not(:last-child)::before {
+  content: "";
+  position: absolute;
+  top: calc(var(--node) + 4px);
+  bottom: 4px;
+  left: calc(var(--node) / 2 - 1px);
+  width: 2px;
+  background: color-mix(in srgb, var(--thread) 45%, transparent);
+}
+.step-node {
+  position: relative;
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: var(--node);
+  height: var(--node);
+  border-radius: 50%;
+  font-weight: 700;
+  color: #fff;
+  background: var(--color-brand-700);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--thread) 20%, transparent);
+}
+
+/* Longer pages: sections ease in as you scroll to them, where the browser can
+   tie that to scrolling by itself. Elsewhere they're simply there. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .arrive {
+      animation: arrive linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 35%;
+    }
+  }
+}
+@keyframes arrive {
+  from {
+    opacity: 0.35;
+    transform: translateY(28px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mask > span,
+  .settle > *,
+  .pop {
+    animation: none;
+  }
+  .press,
+  .thumb,
+  .fold::details-content {
+    transition: none;
+  }
+  .press:hover,
+  .press:active {
+    transform: none;
+  }
 }
 
 /* Keyboard focus that's always visible, in the brand colour. */

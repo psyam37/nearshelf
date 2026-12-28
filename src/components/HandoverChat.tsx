@@ -5,7 +5,7 @@
 
 import { useActionState, useEffect, useState } from "react";
 import { sendMessage, type ActionState } from "@/app/requests/actions";
-import { Icon } from "@/components/ui";
+import { Icon, button } from "@/components/ui";
 import { useNow } from "@/hooks/useNow";
 import { useTableChanges } from "@/hooks/useTableChanges";
 import { findPatientDetails } from "@/lib/patient-data";
@@ -69,7 +69,7 @@ export function HandoverChat({
   const warning = draft ? findPatientDetails(draft) : null;
 
   return (
-    <div className="mt-3 overflow-hidden rounded-xl border border-line bg-surface">
+    <div className="mt-3 overflow-hidden rounded-2xl border border-line bg-surface">
       <p className="flex items-center gap-2 border-b border-line bg-surface-2 px-4 py-2 text-xs font-semibold text-muted">
         <Icon name="message" className="h-4 w-4" />
         Chat with {otherPharmacyName}
@@ -118,7 +118,7 @@ export function HandoverChat({
             <button
               type="submit"
               disabled={pending || !draft.trim() || warning !== null}
-              className="rounded-xl bg-brand-700 px-4 text-sm font-semibold text-white hover:bg-brand-800 disabled:opacity-50 dark:bg-brand-600"
+              className={button.primary}
             >
               Send
             </button>

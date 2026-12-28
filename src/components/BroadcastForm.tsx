@@ -33,7 +33,7 @@ function Choice({
         defaultChecked={defaultChecked}
         className="peer sr-only"
       />
-      <span className="inline-flex items-center gap-1.5 rounded-xl border border-line bg-surface px-3.5 py-2 text-sm font-semibold text-muted transition-colors peer-checked:border-brand-600 peer-checked:bg-brand-50 peer-checked:text-brand-800 peer-focus-visible:ring-2 peer-focus-visible:ring-brand-500 dark:peer-checked:bg-brand-950 dark:peer-checked:text-brand-200">
+      <span className="inline-flex items-center press gap-1.5 rounded-full border border-line bg-surface px-3.5 py-2 text-sm font-semibold text-muted peer-checked:border-brand-600 peer-checked:bg-brand-50 peer-checked:text-brand-800 peer-focus-visible:ring-2 peer-focus-visible:ring-brand-500 dark:peer-checked:bg-brand-950 dark:peer-checked:text-brand-200">
         {children}
       </span>
     </label>
@@ -49,7 +49,7 @@ export function BroadcastForm({ medicine, myPharmacyName }: BroadcastFormProps) 
 
   if (state.status === "broadcast") {
     return (
-      <Card className="flex items-start gap-3 border-brand-200 bg-brand-50 p-5 dark:border-brand-800 dark:bg-brand-950">
+      <Card className="pop flex items-start gap-3 border-brand-200 bg-brand-50 p-5 dark:border-brand-800 dark:bg-brand-950">
         <span className="rounded-full bg-brand-700 p-1.5 text-white dark:bg-brand-500">
           <Icon name="check" className="h-4 w-4" />
         </span>
@@ -78,7 +78,7 @@ export function BroadcastForm({ medicine, myPharmacyName }: BroadcastFormProps) 
           <Icon name="bolt" className="h-5 w-5" />
         </span>
         <div>
-          <h3 className="font-semibold">Ask every pharmacy nearby</h3>
+          <h3 className="text-lg font-semibold tracking-tight">Ask every pharmacy nearby</h3>
           <p className="mt-0.5 text-sm text-muted">
             <strong className="text-ink">{medicine.name}</strong>
             {details && ` (${details})`}, sent from {myPharmacyName}. Nearby pharmacies tap

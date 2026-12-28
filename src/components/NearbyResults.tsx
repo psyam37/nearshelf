@@ -16,7 +16,7 @@ export function NearbyResults({ results, medicineId, myPharmacy }: NearbyResults
   const now = new Date(); // one "now" for the whole list, so every row agrees
 
   return (
-    <ul className="divide-y divide-line overflow-hidden rounded-2xl border border-line bg-surface shadow-sm">
+    <ul className="settle divide-y divide-line overflow-hidden rounded-[1.25rem] border border-line bg-surface shadow-card">
       {results.map((row) => {
         // Worked out by the database: confirmed within the last 2 hours.
         const unverified = !row.verified && row.level !== "out_of_stock";

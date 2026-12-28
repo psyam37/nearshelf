@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
-import { Icon } from "@/components/ui";
+import { Icon, SwitchTrack } from "@/components/ui";
 import { setPublicListing, type ListingState } from "./actions";
 
 interface PublicToggleProps {
@@ -41,17 +41,7 @@ export function PublicToggle({ pharmacyId, medicineId, listed, controlled }: Pub
         disabled={pending}
         className="group inline-flex items-center gap-2 text-xs font-medium disabled:opacity-60"
       >
-        <span
-          className={`relative h-5 w-9 rounded-full transition-colors ${
-            listed ? "bg-brand-600" : "bg-silver-300 dark:bg-silver-700"
-          }`}
-        >
-          <span
-            className={`absolute top-0.5 h-4 w-4 rounded-full bg-white shadow transition-all ${
-              listed ? "left-[18px]" : "left-0.5"
-            }`}
-          />
-        </span>
+        <SwitchTrack on={listed} />
         <span className={listed ? "text-accent" : "text-muted"}>
           {listed ? "Shown to patients" : "Show to patients"}
         </span>

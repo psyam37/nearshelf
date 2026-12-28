@@ -1,7 +1,7 @@
 /* -----------------------------------------------------------------------------
-   The landing page's own look: warm paper, a slow-breathing background, and
-   springy movement. Only the home page uses this; the working screens keep
-   the plain silver tokens from globals.css. Scroll-driven movement lives in
+   The landing page's own parts: the slow-breathing background, the pinned story
+   and the bento grid. The colours, springs and paper it shares with every other
+   page are in globals.css. Scroll-driven movement lives in
    components/HomeMotion.tsx; everything here works without it.
 
    Everything that moves animates only `transform` and `opacity` where it can,
@@ -10,136 +10,7 @@
    -------------------------------------------------------------------------- */
 
 :root {
-  /* Real damped-spring curves, sampled. `press` overshoots, `settle` barely. */
-  --spring-press: linear(
-    0,
-    0.104,
-    0.34,
-    0.61,
-    0.849,
-    1.023,
-    1.124,
-    1.162,
-    1.153,
-    1.118,
-    1.075,
-    1.034,
-    1.002,
-    0.983,
-    0.974,
-    0.974,
-    0.979,
-    0.986,
-    0.993,
-    0.999,
-    1.002,
-    1.004,
-    1.004,
-    1.004,
-    1.003,
-    1.001,
-    1
-  );
-  --spring-settle: linear(
-    0,
-    0.053,
-    0.175,
-    0.324,
-    0.476,
-    0.613,
-    0.729,
-    0.822,
-    0.892,
-    0.943,
-    0.977,
-    0.999,
-    1.012,
-    1.018,
-    1.02,
-    1.019,
-    1.017,
-    1.014,
-    1.011,
-    1.008,
-    1.006,
-    1.004,
-    1.002,
-    1.001,
-    1
-  );
-
-  /* Livelier, for the audience switch. */
-  --spring-toggle: linear(
-    0,
-    0.081,
-    0.264,
-    0.479,
-    0.68,
-    0.844,
-    0.961,
-    1.035,
-    1.073,
-    1.084,
-    1.077,
-    1.062,
-    1.045,
-    1.028,
-    1.014,
-    1.004,
-    0.997,
-    0.994,
-    0.993,
-    0.993,
-    0.995,
-    0.996,
-    0.998,
-    0.999,
-    1
-  );
-  /* The same curve as GSAP's power4.out. */
-  --power4-out: cubic-bezier(0.22, 1, 0.36, 1);
   --card-h: 25rem; /* height of the pinned card */
-
-  --home-line: #2fa17a;
-  --glass-edge: rgb(255 255 255 / 0.9);
-  --home-sage: #d0e4d0;
-  --home-teal: #c0e2de;
-  --home-cream: #fbeed6;
-  --home-peach: #f8d8bf;
-  --home-marker-staff: #bfe3dc;
-  --home-marker-patient: #fbd9b8;
-  --home-warm-accent: #8f4a2b;
-  --home-grain: 0.5;
-}
-
-/* Warm off-white while the home page is showing. Next keeps pages you've left
-   in the document (hidden) so Back is instant, hence the :not(). */
-body:has(> main.home:not([style*="display: none"])) {
-  --canvas: #faf8f2;
-  --surface-2: #f3f1e9;
-  --line: #e5e2d7;
-  --muted: #57625d;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --home-line: #5cc79e;
-    --glass-edge: rgb(255 255 255 / 0.09);
-    --home-sage: #1d3a2b;
-    --home-teal: #123c3b;
-    --home-cream: #2a2618;
-    --home-peach: #43291a;
-    --home-marker-staff: #17504c;
-    --home-marker-patient: #63391f;
-    --home-warm-accent: #f0b48f;
-    --home-grain: 0.35;
-  }
-  body:has(> main.home:not([style*="display: none"])) {
-    --canvas: #0e120f;
-    --surface-2: #1a221d;
-    --line: #28322c;
-    --muted: #9ca9a2;
-  }
 }
 
 .home {
@@ -154,8 +25,8 @@ body:has(> main.home:not([style*="display: none"])) {
   inset: -4rem 0 -5rem; /* from behind the header down to the footer */
   z-index: -1;
   pointer-events: none;
-  opacity: var(--home-grain);
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .42 0 0 0 0 .38 0 0 0 0 .28 0 0 0 .55 -.17'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  opacity: var(--grain);
+  background-image: var(--paper);
   background-size: 220px;
 }
 
@@ -231,23 +102,9 @@ body:has(> main.home:not([style*="display: none"])) {
     visibility 0s 200ms;
 }
 
-/* Headline lines rise from behind an invisible edge. The padding leaves room for
-   the tails of letters like p and y. */
-.mask {
-  display: block;
-  overflow: hidden;
-  padding: 0.04em 0.06em 0.16em;
-  margin: -0.04em -0.06em -0.16em;
-}
+/* The headline's lines rise when you switch reader too (.mask is in globals.css). */
 .mask > span {
-  display: block;
-  transition: transform 1s var(--power4-out) calc(80ms + var(--line) * 90ms);
-  animation: mask-rise 1.2s var(--power4-out) calc(100ms + var(--line) * 130ms) backwards;
-}
-@keyframes mask-rise {
-  from {
-    transform: translateY(115%);
-  }
+  transition: transform 1s var(--power4-out) calc(80ms + var(--row) * 90ms);
 }
 .home-swap > [data-off] .mask > span {
   transform: translateY(115%);
@@ -549,7 +406,7 @@ h1.home-swap > [data-off] {
 .story-node {
   color: #fff;
   background: var(--color-brand-700);
-  box-shadow: 0 0 0 6px color-mix(in srgb, var(--home-line) 20%, transparent);
+  box-shadow: 0 0 0 6px color-mix(in srgb, var(--thread) 20%, transparent);
   transition:
     background-color 400ms ease,
     color 400ms ease,
@@ -589,7 +446,7 @@ h1.home-swap > [data-off] {
   background: var(--line);
 }
 .story-rail > span {
-  background: var(--home-line);
+  background: var(--thread);
   transform: scaleX(var(--drawn, 0));
   transform-origin: left;
 }
@@ -614,8 +471,8 @@ h1.home-swap > [data-off] {
   left: 100%;
 }
 .story-rail > i[data-lit] {
-  background: var(--home-line);
-  box-shadow: 0 0 0 4px color-mix(in srgb, var(--home-line) 22%, transparent);
+  background: var(--thread);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--thread) 22%, transparent);
 }
 .story-rail > i[data-now] {
   transform: scale(1.25);
@@ -635,7 +492,7 @@ h1.home-swap > [data-off] {
   width: 26px;
   height: 26px;
   border: 0 solid
-    color-mix(in srgb, var(--home-line) calc(var(--found) * 100%), var(--color-silver-400));
+    color-mix(in srgb, var(--thread) calc(var(--found) * 100%), var(--color-silver-400));
 }
 .scan-frame > i:nth-of-type(1) {
   inset: 0 auto auto 0;
@@ -712,10 +569,10 @@ h1.home-swap > [data-off] {
     linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent) intersect,
     linear-gradient(transparent, #000 16%, #000 84%, transparent);
   background:
-    radial-gradient(38% 46% at 18% 24%, var(--home-teal), transparent),
-    radial-gradient(34% 42% at 84% 34%, var(--home-cream), transparent),
-    radial-gradient(40% 44% at 74% 86%, var(--home-sage), transparent),
-    radial-gradient(30% 36% at 22% 88%, var(--home-peach), transparent);
+    radial-gradient(38% 46% at 18% 24%, var(--tint-teal), transparent),
+    radial-gradient(34% 42% at 84% 34%, var(--tint-cream), transparent),
+    radial-gradient(40% 44% at 74% 86%, var(--tint-sage), transparent),
+    radial-gradient(30% 36% at 22% 88%, var(--tint-peach), transparent);
 }
 
 .bento-card {
@@ -744,7 +601,7 @@ h1.home-swap > [data-off] {
   padding: 1px;
   background: radial-gradient(
     300px circle at var(--mx, -300px) var(--my, -300px),
-    var(--home-line) 15%,
+    var(--thread) 15%,
     transparent
   );
   mask:
@@ -755,7 +612,7 @@ h1.home-swap > [data-off] {
   z-index: -1;
   background: radial-gradient(
     340px circle at var(--mx, -340px) var(--my, -340px),
-    color-mix(in srgb, var(--home-line) 14%, transparent),
+    color-mix(in srgb, var(--thread) 14%, transparent),
     transparent
   );
 }
@@ -1001,7 +858,6 @@ h1.home-swap > [data-off] {
 
 @media (prefers-reduced-motion: reduce) {
   .home-air i,
-  .mask > span,
   .demo-row,
   .demo-pulse::after,
   .ask-dots i,

@@ -500,7 +500,7 @@ function SectionTitle({
   return (
     <div className="mb-4">
       <p className="text-xs font-semibold tracking-[0.14em] text-accent uppercase">{eyebrow}</p>
-      <h2 className="mt-1 text-xl font-semibold tracking-tight">{title}</h2>
+      <h2 className="mt-1 text-2xl font-semibold tracking-tight">{title}</h2>
       {description && <p className="mt-1 max-w-2xl text-sm text-muted">{description}</p>}
     </div>
   );

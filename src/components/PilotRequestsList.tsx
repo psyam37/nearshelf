@@ -47,7 +47,10 @@ export async function PilotRequestsList() {
       ) : (
         <ul className="space-y-3">
           {pending.data.map((req) => (
-            <li key={req.id} className="rounded-2xl border border-line bg-surface p-5 shadow-sm">
+            <li
+              key={req.id}
+              className="rounded-[1.25rem] border border-line bg-surface p-5 shadow-card"
+            >
               <p className="font-semibold">
                 {req.pharmacy_name}
                 <span className="font-normal text-muted">
@@ -83,7 +86,7 @@ export async function PilotRequestsList() {
       {approved.data.length > 0 && (
         <div>
           <h3 className="mb-2 text-sm font-semibold">Approved: demo links to send</h3>
-          <ul className="divide-y divide-line overflow-hidden rounded-2xl border border-line bg-surface shadow-sm">
+          <ul className="divide-y divide-line overflow-hidden rounded-[1.25rem] border border-line bg-surface shadow-card">
             {approved.data.map((req) => {
               const link = `${origin}/demo/${req.demo_token}`;
               const email = `mailto:${req.email}?subject=${encodeURIComponent(

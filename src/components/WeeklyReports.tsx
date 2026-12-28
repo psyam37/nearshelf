@@ -28,7 +28,7 @@ export async function WeeklyReports() {
   }
 
   return (
-    <div className="overflow-x-auto rounded-2xl border border-line bg-surface shadow-sm">
+    <div className="overflow-x-auto rounded-[1.25rem] border border-line bg-surface shadow-card">
       <table className="w-full text-sm">
         <thead>
           <tr className="border-b border-line text-left">
