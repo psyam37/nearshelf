@@ -14,7 +14,10 @@ export function SignInForm({ next }: { next: string }) {
   if (state.status === "sent") {
     // Inside this branch TypeScript knows `state.email` exists.
     return (
-      <div className="rounded-xl border border-brand-200 bg-brand-50 p-4 text-sm text-brand-900 dark:border-brand-800 dark:bg-brand-950 dark:text-brand-100">
+      <div
+        role="status"
+        className="pop rounded-2xl border border-brand-200 bg-brand-50 p-4 text-sm text-brand-900 dark:border-brand-800 dark:bg-brand-950 dark:text-brand-100"
+      >
         <p className="flex items-center gap-2 font-semibold">
           <Icon name="check" className="h-4 w-4" />
           Check your email

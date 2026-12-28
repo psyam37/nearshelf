@@ -101,7 +101,11 @@ export function AddPharmacyCard() {
           autoComplete="off"
           className={`${input} uppercase placeholder:normal-case`}
         />
-        <button type="submit" disabled={looking} className={button.secondary}>
+        <button
+          type="submit"
+          disabled={looking}
+          className={`${button.secondary} whitespace-nowrap`}
+        >
           {looking ? "Looking up…" : "Look up"}
         </button>
       </form>

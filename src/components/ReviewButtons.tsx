@@ -17,7 +17,7 @@ export function ReviewButtons({ applicationId, action = reviewApplication }: Rev
 
   if (state.status === "reviewed") {
     return (
-      <p className="text-sm font-semibold text-accent">
+      <p role="status" className="pop text-sm font-semibold text-accent">
         {state.decision === "approved" ? "Approved: they can now use NearShelf." : "Rejected."}
       </p>
     );

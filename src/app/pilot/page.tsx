@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Card, PageHeader } from "@/components/ui";
+import { Card, PageHeader, StepNumber } from "@/components/ui";
 import { PilotForm } from "./PilotForm";
 
 export const metadata: Metadata = {
@@ -25,11 +25,12 @@ export default function PilotPage() {
       />
       <ol className="mb-6 grid gap-2 sm:grid-cols-2">
         {STEPS.map((step, i) => (
-          <li key={step} className="flex items-start gap-3 rounded-xl bg-surface-2 p-3 text-sm">
-            <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-brand-700 text-xs font-semibold text-white">
-              {i + 1}
-            </span>
-            {step}
+          <li
+            key={step}
+            className="flex items-start gap-3 rounded-2xl border border-line bg-surface/60 p-3.5 text-sm"
+          >
+            <StepNumber n={i + 1} />
+            <span className="pt-0.5">{step}</span>
           </li>
         ))}
       </ol>

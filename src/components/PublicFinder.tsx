@@ -7,7 +7,7 @@ import type { PublicFindResponse, PublicStockResult } from "@/app/api/public/fin
 import { LocationPicker } from "@/components/LocationPicker";
 import { MedicineSearch } from "@/components/MedicineSearch";
 import { StockBadge } from "@/components/StockBadge";
-import { Card, EmptyState, Icon, ListSkeleton, button } from "@/components/ui";
+import { Card, EmptyState, Icon, ListSkeleton, Steps, button, pill } from "@/components/ui";
 import type { NamedLocation } from "@/lib/geo";
 import { BROADCAST_RADIUS_MILES } from "@/lib/schemas";
 import { formatMiles, formatUpdatedAgo } from "@/lib/stock";
@@ -67,11 +67,7 @@ export function PublicFinder() {
                 type="button"
                 onClick={() => setRadiusMiles(miles)}
                 aria-pressed={radiusMiles === miles}
-                className={`rounded-xl border px-3 py-1.5 font-semibold transition-colors ${
-                  radiusMiles === miles
-                    ? "border-brand-600 bg-brand-50 text-brand-800 dark:bg-brand-950 dark:text-brand-200"
-                    : "border-line text-muted hover:bg-surface-2"
-                }`}
+                className={pill(radiusMiles === miles)}
               >
                 {miles} miles
               </button>
@@ -143,7 +139,7 @@ function ResultsHeading({ results }: { results: PublicStockResult[] }) {
 function ResultsList({ results }: { results: PublicStockResult[] }) {
   const now = new Date();
   return (
-    <ul className="divide-y divide-line overflow-hidden rounded-2xl border border-line bg-surface shadow-sm">
+    <ul className="settle divide-y divide-line overflow-hidden rounded-[1.25rem] border border-line bg-surface shadow-card">
       {results.map((r) => (
         <li key={r.pharmacy_id} className="p-4 sm:p-5">
           <div className="flex items-start justify-between gap-3">
@@ -229,20 +225,10 @@ function PrescriptionGuide() {
 
   return (
     <Card className="p-5 sm:p-6">
-      <h2 className="text-lg font-semibold">How to get your prescription there</h2>
-      <ol className="mt-4 space-y-4">
-        {steps.map((step, i) => (
-          <li key={step.title} className="flex gap-3 text-sm">
-            <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-brand-700 text-xs font-bold text-white dark:bg-brand-500">
-              {i + 1}
-            </span>
-            <div>
-              <p className="font-semibold">{step.title}</p>
-              <p className="text-muted">{step.body}</p>
-            </div>
-          </li>
-        ))}
-      </ol>
+      <h2 className="text-xl font-semibold tracking-tight">How to get your prescription there</h2>
+      <div className="mt-5">
+        <Steps steps={steps} />
+      </div>
     </Card>
   );
 }

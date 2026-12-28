@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { Icon, button } from "@/components/ui";
+import { Icon, button, input } from "@/components/ui";
 import { DEMO_LOCATIONS, getBrowserLocation, lookupPostcode, type NamedLocation } from "@/lib/geo";
 
 interface LocationPickerProps {
@@ -59,7 +59,7 @@ export function LocationPicker({ value, onChange }: LocationPickerProps) {
             onChange={(event) => setPostcode(event.target.value)}
             placeholder="or a postcode, e.g. N1 6AA"
             autoComplete="postal-code"
-            className="min-w-0 flex-1 rounded-xl border border-line bg-surface px-3.5 py-2.5 text-base uppercase placeholder:normal-case focus:border-brand-500 focus:ring-4 focus:ring-brand-500/15 focus:outline-none"
+            className={`${input} min-w-0 flex-1 uppercase placeholder:normal-case`}
           />
           <button
             type="submit"
@@ -81,7 +81,7 @@ export function LocationPicker({ value, onChange }: LocationPickerProps) {
               setError(null);
               onChange(demo);
             }}
-            className="rounded-full border border-line bg-surface px-2.5 py-1 font-medium text-ink transition-colors hover:border-brand-300 hover:bg-brand-50 dark:hover:bg-brand-950"
+            className="rounded-full border border-line bg-surface px-2.5 py-1 press font-medium text-ink hover:border-brand-300 hover:bg-brand-50 dark:hover:bg-brand-950"
           >
             {demo.label}
           </button>
@@ -90,7 +90,7 @@ export function LocationPicker({ value, onChange }: LocationPickerProps) {
 
       {error && <p className="mt-2 text-sm text-rose-600">{error}</p>}
       {value && !error && (
-        <p className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-brand-50 px-3 py-1 text-sm text-brand-800 dark:bg-brand-950 dark:text-brand-200">
+        <p className="pop mt-3 inline-flex items-center gap-1.5 rounded-full bg-brand-50 px-3 py-1 text-sm text-brand-800 dark:bg-brand-950 dark:text-brand-200">
           <Icon name="pin" className="h-3.5 w-3.5" />
           Searching near <span className="font-semibold">{value.label}</span>
         </p>

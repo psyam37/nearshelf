@@ -44,12 +44,12 @@ async function AdminContent() {
         <AddPharmacyCard />
         <SyncNhsDataCard />
       </div>
-      <h2 className="mt-10 mb-1 text-lg font-semibold">Weekly reports</h2>
+      <h2 className="mt-10 mb-1 text-xl font-semibold tracking-tight">Weekly reports</h2>
       <p className="mb-3 text-sm text-muted">
         Saved every Monday morning, and emailed to you once email is set up. Real pharmacies only.
       </p>
       <WeeklyReports />
-      <h2 className="mt-10 mb-1 text-lg font-semibold">Pilot requests</h2>
+      <h2 className="mt-10 mb-1 text-xl font-semibold tracking-tight">Pilot requests</h2>
       <p className="mb-3 text-sm text-muted">
         From the{" "}
         <a href="/pilot" className="font-medium text-accent underline">
@@ -58,13 +58,15 @@ async function AdminContent() {
         form. Demo accounts only ever see the demo pharmacies.
       </p>
       <PilotRequestsList />
-      <h2 className="mt-10 mb-1 text-lg font-semibold">Staff applications</h2>
+      <h2 className="mt-10 mb-1 text-xl font-semibold tracking-tight">Staff applications</h2>
       <p className="mb-3 text-sm text-muted">
         You approve the first member of a pharmacy, who becomes its manager. From then on its
         managers approve their own staff.
       </p>
       <ApplicationsList />
-      <h2 className="mt-10 mb-1 text-lg font-semibold">GP practice and other pharmacists</h2>
+      <h2 className="mt-10 mb-1 text-xl font-semibold tracking-tight">
+        GP practice and other pharmacists
+      </h2>
       <p className="mb-3 text-sm text-muted">
         View-only access to stock, for pharmacists outside community pharmacy. Only you approve
         these.

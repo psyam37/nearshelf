@@ -37,7 +37,7 @@ export function StorySteps() {
           className="pointer-events-none absolute inset-0 hidden h-full w-full overflow-visible lg:block"
         >
           <path data-s="track" stroke="var(--line)" strokeWidth="3" />
-          <path data-s="line" stroke="var(--home-line)" strokeWidth="3" />
+          <path data-s="line" stroke="var(--thread)" strokeWidth="3" />
         </svg>
         {STEPS.map((step, i) => (
           <li key={step.title} data-step className="story-step">

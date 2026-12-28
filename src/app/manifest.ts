@@ -9,7 +9,7 @@ export default function manifest(): MetadataRoute.Manifest {
     description: "Live medicine stock between nearby pharmacies.",
     start_url: "/requests",
     display: "standalone",
-    background_color: "#f5f7f6",
+    background_color: "#faf8f2",
     theme_color: "#12392b",
     icons: [
       { src: "/icon-192.png", sizes: "192x192", type: "image/png" },

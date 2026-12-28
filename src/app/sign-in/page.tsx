@@ -13,15 +13,13 @@ export const metadata: Metadata = {
 
 export default function SignInPage({ searchParams }: PageProps<"/sign-in">) {
   return (
-    <main className="relative flex flex-1 items-start justify-center px-4 py-14 sm:py-20">
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-x-0 top-0 -z-10 mx-auto h-72 max-w-xl rounded-full bg-brand-300/20 blur-3xl dark:bg-brand-800/25"
-      />
+    <main className="flex flex-1 items-start justify-center px-4 py-14 sm:py-20">
       <div className="w-full max-w-sm">
-        <Card className="p-7 shadow-xl shadow-brand-950/5">
+        <Card raised className="p-7">
           <LogoMark className="h-12 w-12" />
-          <h1 className="mt-5 text-2xl font-semibold tracking-tight">Sign in to NearShelf</h1>
+          <h1 className="mt-5 text-[26px] leading-tight font-semibold tracking-[-0.02em]">
+            Sign in to NearShelf
+          </h1>
           <p className="mt-1.5 mb-6 text-sm text-muted">
             For pharmacy staff. We&apos;ll email you a sign-in link, no password needed.
           </p>

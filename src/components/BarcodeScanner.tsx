@@ -5,6 +5,7 @@
 import type { IScannerControls } from "@zxing/browser";
 import type { DecodeHintType as HintKey } from "@zxing/library";
 import { useEffect, useEffectEvent, useRef, useState } from "react";
+import { button } from "@/components/ui";
 import { normaliseScannedCode } from "@/lib/gtin";
 
 interface BarcodeScannerProps {
@@ -93,7 +94,7 @@ export default function BarcodeScanner({ onDetected, onClose }: BarcodeScannerPr
       aria-label="Scan a barcode"
       className="fixed inset-0 z-[1000] flex items-center justify-center bg-brand-950/70 p-4 backdrop-blur-sm"
     >
-      <div className="w-full max-w-md rounded-2xl border border-line bg-surface p-5 shadow-2xl">
+      <div className="w-full max-w-md pop rounded-3xl border border-line bg-surface p-5 shadow-2xl">
         <p className="text-lg font-semibold">Scan the pack&apos;s barcode</p>
         <p className="mt-1 text-sm text-muted">
           Hold the barcode or the square code steady in the frame.
@@ -104,11 +105,7 @@ export default function BarcodeScanner({ onDetected, onClose }: BarcodeScannerPr
           <div className="pointer-events-none absolute inset-x-8 top-1/2 h-24 -translate-y-1/2 rounded-md border-2 border-brand-300" />
         </div>
         {error && <p className="mt-3 text-sm text-rose-600">{error}</p>}
-        <button
-          type="button"
-          onClick={onClose}
-          className="mt-4 w-full rounded-xl border border-line px-4 py-2.5 text-sm font-semibold hover:bg-surface-2"
-        >
+        <button type="button" onClick={onClose} className={`${button.secondary} mt-4 w-full`}>
           Cancel
         </button>
       </div>

@@ -136,7 +136,7 @@ function LiveLoop() {
         {["M0 70C50 70 50 23 100 23", "M0 70H100", "M0 70C50 70 50 117 100 117"].map((d) => (
           <g key={d} strokeWidth="2" strokeLinecap="round">
             <path d={d} stroke="var(--line)" vectorEffect="non-scaling-stroke" />
-            <path d={d} stroke="var(--home-line)" pathLength={1} className="live-signal" />
+            <path d={d} stroke="var(--thread)" pathLength={1} className="live-signal" />
           </g>
         ))}
       </svg>

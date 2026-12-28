@@ -4,7 +4,7 @@
 // for everything else (Safari on iPhone has no install button for websites).
 
 import { useEffect, useState, useSyncExternalStore } from "react";
-import { Card, Icon, button, type IconName } from "@/components/ui";
+import { Card, Icon, Steps, button, type IconName } from "@/components/ui";
 
 type Platform = "ios" | "android" | "desktop";
 
@@ -177,16 +177,9 @@ export function InstallApp() {
                   </span>
                 )}
               </div>
-              <ol className="mt-4 space-y-3 text-sm">
-                {guide.steps.map((step, i) => (
-                  <li key={step} className="flex gap-3">
-                    <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-brand-700 text-xs font-semibold text-white dark:bg-brand-600">
-                      {i + 1}
-                    </span>
-                    <span className="pt-0.5">{step}</span>
-                  </li>
-                ))}
-              </ol>
+              <div className="mt-5">
+                <Steps steps={guide.steps.map((title) => ({ title }))} />
+              </div>
               <p className="mt-4 text-xs text-muted">{guide.note}</p>
             </Card>
           );

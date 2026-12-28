@@ -18,11 +18,13 @@ export default function Error({ error, retry }: { error: unknown; retry: () => v
 
   return (
     <main className="flex flex-1 items-start justify-center px-4 py-20">
-      <Card className="w-full max-w-md p-8 text-center">
+      <Card raised className="w-full max-w-md p-8 text-center">
         <span className="mx-auto inline-flex rounded-2xl bg-rose-50 p-3 text-rose-600 dark:bg-rose-950 dark:text-rose-400">
           <Icon name="bolt" className="h-6 w-6" />
         </span>
-        <h1 className="mt-5 text-2xl font-semibold tracking-tight">Something went wrong</h1>
+        <h1 className="mt-5 text-[26px] leading-tight font-semibold tracking-[-0.02em]">
+          Something went wrong
+        </h1>
         <p className="mt-2 text-muted">
           This page couldn&apos;t load. It&apos;s usually a brief connection problem, so trying
           again often fixes it.

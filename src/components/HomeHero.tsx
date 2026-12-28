@@ -68,11 +68,11 @@ export function HomeHero() {
                     // Each line rises from behind an invisible edge (home.css).
                     <span key={line} className="mask">
                       <span
-                        style={{ "--line": i } as React.CSSProperties}
+                        style={{ "--row": i } as React.CSSProperties}
                         className={
                           i === 0
                             ? "text-balance"
-                            : `text-balance ${copy.id === "patient" ? "text-[var(--home-warm-accent)]" : "text-accent"}`
+                            : `text-balance ${copy.id === "patient" ? "text-[var(--warm-accent)]" : "text-accent"}`
                         }
                       >
                         {line}{" "}
@@ -89,7 +89,7 @@ export function HomeHero() {
                   {copy.text}{" "}
                   <strong
                     className="home-marker font-semibold text-ink"
-                    style={{ "--marker": `var(--home-marker-${copy.id})` } as React.CSSProperties}
+                    style={{ "--marker": `var(--marker-${copy.id})` } as React.CSSProperties}
                   >
                     {copy.highlight}
                   </strong>
@@ -201,7 +201,7 @@ function Blob({
     <i
       className={className}
       style={
-        { "--tint": `var(--home-${tint})`, animationDelay: `${delay}s` } as React.CSSProperties
+        { "--tint": `var(--tint-${tint})`, animationDelay: `${delay}s` } as React.CSSProperties
       }
     />
   );

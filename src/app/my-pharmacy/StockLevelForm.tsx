@@ -1,14 +1,16 @@
 "use client";
 
 import { useActionState } from "react";
+import { button } from "@/components/ui";
 import { STOCK_LABELS } from "@/lib/stock";
 import { STOCK_LEVELS, type StockLevel } from "@/lib/types";
 import { updateStockLevel, type StockUpdateState } from "./actions";
 
-const SELECTED_STYLES: Record<StockLevel, string> = {
-  in_stock: "bg-emerald-600 text-white shadow-sm",
-  low: "bg-amber-500 text-white shadow-sm",
-  out_of_stock: "bg-rose-600 text-white shadow-sm",
+// The sliding pill's colour, and text that stays readable on it.
+const SELECTED_STYLES: Record<StockLevel, { thumb: string; text: string }> = {
+  in_stock: { thumb: "bg-emerald-700", text: "text-white" },
+  low: { thumb: "bg-amber-400", text: "text-amber-950" },
+  out_of_stock: { thumb: "bg-rose-600", text: "text-white" },
 };
 
 interface StockLevelFormProps {
@@ -43,7 +45,7 @@ export function StockLevelForm({
           name="level"
           value={current}
           disabled={pending}
-          className="mb-2 inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-brand-700 px-3 py-2 text-xs font-semibold text-white transition-colors hover:bg-brand-800 disabled:opacity-60 sm:w-auto dark:bg-brand-600 dark:hover:bg-brand-500"
+          className={`${button.primary} mb-2 w-full`}
         >
           ✓ Still {STOCK_LABELS[current].toLowerCase()}
         </button>
@@ -52,8 +54,15 @@ export function StockLevelForm({
       <div
         role="group"
         aria-label={`Stock level for ${medicineName}`}
-        className="flex w-fit gap-1 rounded-xl border border-line bg-surface-2 p-1"
+        className="relative grid grid-cols-3 rounded-full border border-line bg-surface-2 p-1 sm:w-80"
       >
+        {current && (
+          <span
+            aria-hidden
+            className={`thumb absolute inset-y-1 left-1 w-[calc((100%-0.5rem)/3)] rounded-full shadow-sm ${SELECTED_STYLES[current].thumb}`}
+            style={{ transform: `translateX(${STOCK_LEVELS.indexOf(current) * 100}%)` }}
+          />
+        )}
         {STOCK_LEVELS.map((level) => (
           <button
             key={level}
@@ -62,10 +71,8 @@ export function StockLevelForm({
             value={level}
             disabled={pending}
             aria-pressed={current === level}
-            className={`rounded-lg px-3 py-1.5 text-xs font-semibold whitespace-nowrap transition-colors disabled:opacity-60 ${
-              current === level
-                ? SELECTED_STYLES[level]
-                : "text-muted hover:bg-surface hover:text-ink"
+            className={`relative min-h-10 rounded-full px-1 text-[13px] font-semibold whitespace-nowrap transition-colors disabled:opacity-60 sm:min-h-9 ${
+              current === level ? SELECTED_STYLES[level].text : "text-muted hover:text-ink"
             }`}
           >
             {STOCK_LABELS[level]}

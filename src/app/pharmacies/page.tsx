@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { Card, Icon, LogoMark, button, type IconName } from "@/components/ui";
 
 export const metadata: Metadata = {
@@ -9,6 +9,9 @@ export const metadata: Metadata = {
   description:
     "Stop phoning around. NearShelf shows which pharmacies near you have a medicine, and lets you ask them all in one tap. Free pilot for independent pharmacies.",
 };
+
+const heading =
+  "mt-2 text-[30px] leading-[1.12] font-semibold tracking-[-0.03em] text-balance sm:text-[40px]";
 
 // The pilot form: approved pharmacies get a private demo link.
 const PILOT_HREF = "/pilot";
@@ -26,16 +29,16 @@ function Screen({
   height: number;
 }) {
   return (
-    <div className="overflow-hidden rounded-2xl border border-line shadow-2xl shadow-brand-950/15">
+    <div className="overflow-hidden rounded-3xl border border-line bg-surface shadow-lift">
       <Image
-        src={`/screens/${name}-light.webp`}
+        src={`/screens/paper/${name}-light.webp`}
         alt={alt}
         width={width}
         height={height}
         className="block w-full dark:hidden"
       />
       <Image
-        src={`/screens/${name}-dark.webp`}
+        src={`/screens/paper/${name}-dark.webp`}
         alt={alt}
         width={width}
         height={height}
@@ -74,6 +77,24 @@ const STEPS: { icon: IconName; title: string; text: string }[] = [
   },
 ];
 
+const SAFEGUARDS: { icon: IconName; title: string; text: string }[] = [
+  {
+    icon: "shield",
+    title: "GPhC-verified staff only",
+    text: "Every account is checked against the GPhC register and your NHS ODS code.",
+  },
+  {
+    icon: "message",
+    title: "No patient data",
+    text: "Not stored, not sent. Enforced by the database, not just the app.",
+  },
+  {
+    icon: "bolt",
+    title: "Built for the counter",
+    text: "Push alerts, one-tap answers, and a 30-minute hold.",
+  },
+];
+
 const FAQS: { q: string; a: ReactNode }[] = [
   {
     q: "Is this legal? We can't trade medicines with other businesses.",
@@ -109,51 +130,46 @@ export default function PharmaciesPage() {
   return (
     <main className="flex-1">
       {/* Hero */}
-      <section className="bg-logo relative overflow-hidden text-white">
-        <div
-          aria-hidden
-          className="pointer-events-none absolute -top-40 -right-40 h-[520px] w-[520px] rounded-full bg-brand-400/20 blur-3xl"
-        />
-        <div className="relative mx-auto grid max-w-5xl items-center gap-12 px-4 py-20 sm:px-6 lg:grid-cols-[1.1fr_1fr] lg:py-24">
-          <div>
-            <p className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-xs font-semibold tracking-wide text-brand-100 ring-1 ring-white/15">
-              <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-400" />
-              Now inviting local pharmacies to the pilot
-            </p>
-            <h1 className="mt-5 text-4xl font-semibold tracking-tight text-balance sm:text-5xl lg:text-[56px] lg:leading-[1.05]">
-              Stop phoning round.
-              <span className="block text-brand-200">Find it in one tap.</span>
-            </h1>
-            <p className="mt-5 max-w-lg text-lg text-brand-100/85">
-              When a wholesaler can&apos;t supply, NearShelf shows which pharmacies near you have
-              it, and asks them all at once. Your patient leaves knowing exactly where to go.
-            </p>
-            <div className="mt-8 flex flex-wrap gap-3">
-              <Link
-                href={PILOT_HREF}
-                className="inline-flex items-center gap-2 rounded-xl bg-white px-5 py-3 font-semibold text-brand-900 shadow-lg transition-colors hover:bg-brand-50"
-              >
-                Join the free pilot
-                <Icon name="arrow" className="h-4 w-4" />
-              </Link>
-              <a
-                href="#how-it-works"
-                className="inline-flex items-center gap-2 rounded-xl px-5 py-3 font-semibold text-white ring-1 ring-white/30 transition-colors hover:bg-white/10"
-              >
-                See how it works
-              </a>
-            </div>
+      <section className="mx-auto grid max-w-5xl items-center gap-x-12 gap-y-14 px-4 pt-14 pb-20 sm:px-6 lg:grid-cols-[1.15fr_1fr] lg:pt-20">
+        <div>
+          <p className="inline-flex items-center gap-2 rounded-full border border-line bg-surface/70 px-3.5 py-1.5 text-xs font-semibold text-accent shadow-card">
+            <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+            Now inviting local pharmacies to the pilot
+          </p>
+          <h1 className="mt-6 text-[clamp(2rem,9.6vw,2.75rem)] leading-[1.08] font-semibold tracking-[-0.03em] sm:text-[52px]">
+            <span className="mask">
+              <span>Stop phoning round.</span>
+            </span>{" "}
+            <span className="mask">
+              <span className="text-accent" style={{ "--row": 1 } as CSSProperties}>
+                Find it in one tap.
+              </span>
+            </span>
+          </h1>
+          <p className="mt-5 max-w-lg text-lg leading-relaxed text-muted">
+            When a wholesaler can&apos;t supply, NearShelf shows which pharmacies near you have it,
+            and asks them all at once. Your patient leaves knowing exactly where to go.
+          </p>
+          <div className="mt-8 flex flex-wrap gap-3">
+            <Link href={PILOT_HREF} className={`${button.primary} px-6 py-3.5 text-base`}>
+              Join the free pilot
+              <Icon name="arrow" className="h-4 w-4" />
+            </Link>
+            <a href="#how-it-works" className={`${button.secondary} px-6 py-3.5 text-base`}>
+              See how it works
+            </a>
           </div>
-          <div className="relative hidden lg:block">
-            <div className="rotate-1 rounded-3xl bg-white/10 p-3 ring-1 ring-white/15 backdrop-blur">
-              <Screen name="requests" alt="NearShelf request feed" width={1600} height={2328} />
-            </div>
-            <div className="absolute -bottom-6 -left-8 flex items-center gap-3 rounded-2xl bg-ink/90 px-4 py-3 text-white shadow-2xl ring-1 ring-white/10">
-              <LogoMark className="h-9 w-9" />
-              <div className="text-sm">
-                <p className="font-semibold">Patient waiting: Sertraline 50mg</p>
-                <p className="text-xs text-brand-100/80">Hoxton Square Pharmacy · 0.3 mi</p>
-              </div>
+        </div>
+        <div className="relative hidden lg:block">
+          {/* The top of the request feed; the rest fades out. */}
+          <div className="max-h-[34rem] overflow-hidden rounded-3xl [mask-image:linear-gradient(#000_72%,transparent)]">
+            <Screen name="requests" alt="NearShelf request feed" width={1600} height={2800} />
+          </div>
+          <div className="absolute bottom-10 -left-10 flex items-center gap-3 rounded-2xl border border-line bg-surface px-4 py-3 shadow-lift">
+            <LogoMark className="h-9 w-9" />
+            <div className="text-sm">
+              <p className="font-semibold">Patient waiting: Sertraline 50mg</p>
+              <p className="text-xs text-muted">Hoxton Square Pharmacy · 0.3 mi</p>
             </div>
           </div>
         </div>
@@ -162,13 +178,11 @@ export default function PharmaciesPage() {
       {/* The problem */}
       <section className="mx-auto max-w-5xl px-4 py-16 sm:px-6">
         <p className="text-xs font-semibold tracking-[0.14em] text-accent uppercase">The problem</p>
-        <h2 className="mt-2 max-w-2xl text-3xl font-semibold tracking-tight text-balance">
-          Shortages turn your team into a call centre
-        </h2>
-        <div className="mt-8 grid gap-4 sm:grid-cols-3">
+        <h2 className={`${heading} max-w-2xl`}>Shortages turn your team into a call centre</h2>
+        <div className="arrive mt-8 grid gap-4 sm:grid-cols-3">
           {PAINS.map((pain) => (
             <Card key={pain.label} className="p-6">
-              <p className="text-4xl font-semibold tracking-tight text-accent">{pain.stat}</p>
+              <p className="text-5xl font-semibold tracking-[-0.04em] text-accent">{pain.stat}</p>
               <p className="mt-2 text-sm text-muted">{pain.label}</p>
             </Card>
           ))}
@@ -179,60 +193,61 @@ export default function PharmaciesPage() {
       </section>
 
       {/* How it works */}
-      <section id="how-it-works" className="scroll-mt-20 border-y border-line bg-surface/60">
+      <section id="how-it-works" className="scroll-mt-20">
         <div className="mx-auto grid max-w-5xl items-start gap-12 px-4 py-16 sm:px-6 lg:grid-cols-2">
-          <div>
+          <div className="lg:sticky lg:top-24">
             <p className="text-xs font-semibold tracking-[0.14em] text-accent uppercase">
               How it works
             </p>
-            <h2 className="mt-2 text-3xl font-semibold tracking-tight text-balance">
-              Move the prescription, not the medicine
-            </h2>
+            <h2 className={heading}>Move the prescription, not the medicine</h2>
             <p className="mt-3 text-muted">
               The legal way to help a patient during a shortage, made quick.
             </p>
-            <ol className="mt-8 space-y-6">
+            <ol
+              className="steps mt-8 [&>li:not(:last-child)]:pb-8"
+              style={{ "--node": "2.5rem" } as CSSProperties}
+            >
               {STEPS.map((step, i) => (
-                <li key={step.title} className="flex gap-4">
-                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-700 font-semibold text-white dark:bg-brand-600">
-                    {i + 1}
-                  </span>
-                  <div>
-                    <p className="flex items-center gap-2 font-semibold">
-                      <Icon name={step.icon} className="h-4 w-4 text-accent" />
+                <li key={step.title}>
+                  <span className="step-node dark:bg-brand-600">{i + 1}</span>
+                  <div className="arrive pl-1">
+                    <p className="flex items-center gap-2 text-lg font-semibold tracking-tight">
+                      <Icon name={step.icon} className="h-4 w-4 shrink-0 text-accent" />
                       {step.title}
                     </p>
-                    <p className="mt-1 text-sm text-muted">{step.text}</p>
+                    <p className="mt-1 text-muted">{step.text}</p>
                   </div>
                 </li>
               ))}
             </ol>
           </div>
-          <Screen
-            name="search"
-            alt="NearShelf search with map and verified stock"
-            width={1600}
-            height={3211}
-          />
+          <div className="arrive">
+            <Screen
+              name="search"
+              alt="NearShelf search with map and verified stock"
+              width={1600}
+              height={3280}
+            />
+          </div>
         </div>
       </section>
 
       {/* Your shelf, your rules */}
       <section className="mx-auto grid max-w-5xl items-center gap-12 px-4 py-16 sm:px-6 lg:grid-cols-2">
-        <Screen
-          name="pharmacy"
-          alt="My pharmacy: stock levels and public listings"
-          width={1600}
-          height={1498}
-        />
+        <div className="arrive">
+          <Screen
+            name="pharmacy"
+            alt="My pharmacy: stock levels and public listings"
+            width={1600}
+            height={2026}
+          />
+        </div>
         <div>
           <p className="text-xs font-semibold tracking-[0.14em] text-accent uppercase">
             Your shelf, your rules
           </p>
-          <h2 className="mt-2 text-3xl font-semibold tracking-tight text-balance">
-            Honest stock, in seconds a day
-          </h2>
-          <ul className="mt-6 space-y-4 text-sm">
+          <h2 className={heading}>Honest stock, in seconds a day</h2>
+          <ul className="mt-6 space-y-4">
             {[
               ["Levels, not counts", "In stock / Low / Out. Competitors never see quantities."],
               [
@@ -287,50 +302,32 @@ export default function PharmaciesPage() {
       </section>
 
       {/* Security strip */}
-      <section className="bg-logo text-white">
-        <div className="mx-auto grid max-w-5xl gap-6 px-4 py-14 sm:grid-cols-3 sm:px-6">
-          {[
-            [
-              "shield",
-              "GPhC-verified staff only",
-              "Every account is checked against the GPhC register and your NHS ODS code.",
-            ],
-            [
-              "message",
-              "No patient data",
-              "Not stored, not sent. Enforced by the database, not just the app.",
-            ],
-            [
-              "bolt",
-              "Built for the counter",
-              "Push alerts, one-tap answers, and a 30-minute hold.",
-            ],
-          ].map(([icon, title, text]) => (
-            <div key={title}>
-              <Icon name={icon as IconName} className="h-6 w-6 text-brand-200" />
-              <p className="mt-3 font-semibold">{title}</p>
-              <p className="mt-1 text-sm text-brand-100/80">{text}</p>
-            </div>
-          ))}
-        </div>
+      <section className="mx-auto grid max-w-5xl gap-4 px-4 pb-4 sm:grid-cols-3 sm:px-6">
+        {SAFEGUARDS.map((item) => (
+          <Card key={item.title} className="arrive p-6">
+            <Icon name={item.icon} className="h-6 w-6 text-accent" />
+            <h3 className="mt-3 font-semibold">{item.title}</h3>
+            <p className="mt-1 text-sm text-muted">{item.text}</p>
+          </Card>
+        ))}
       </section>
 
       {/* FAQ */}
       <section className="mx-auto max-w-3xl px-4 py-16 sm:px-6">
-        <h2 className="text-3xl font-semibold tracking-tight">Questions pharmacists ask</h2>
+        <h2 className={heading}>Questions pharmacists ask</h2>
         <div className="mt-8 space-y-3">
           {FAQS.map((faq) => (
             <details
               key={faq.q}
-              className="group rounded-2xl border border-line bg-surface p-5 shadow-sm open:border-brand-300"
+              className="fold group rounded-[1.25rem] border border-line bg-surface shadow-card open:border-brand-300 dark:open:border-brand-700"
             >
-              <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-semibold [&::-webkit-details-marker]:hidden">
+              <summary className="flex cursor-pointer list-none items-center justify-between gap-4 p-5 font-semibold [&::-webkit-details-marker]:hidden">
                 {faq.q}
                 <span className="rounded-full bg-surface-2 p-1 text-muted transition-transform group-open:rotate-90">
                   <Icon name="arrow" className="h-4 w-4" />
                 </span>
               </summary>
-              <p className="mt-3 text-sm leading-relaxed text-muted">{faq.a}</p>
+              <p className="px-5 pb-5 leading-relaxed text-muted">{faq.a}</p>
             </details>
           ))}
         </div>
@@ -338,9 +335,9 @@ export default function PharmaciesPage() {
 
       {/* Call to action */}
       <section className="mx-auto max-w-5xl px-4 pb-8 sm:px-6">
-        <div className="bg-logo relative overflow-hidden rounded-3xl px-8 py-12 text-center text-white shadow-xl shadow-brand-950/20 sm:px-16">
+        <div className="bg-logo relative overflow-hidden rounded-[2rem] px-6 py-14 text-center text-white shadow-lift sm:px-16">
           <LogoMark className="mx-auto h-14 w-14" />
-          <h2 className="mt-5 text-3xl font-semibold tracking-tight">
+          <h2 className="mt-5 text-[30px] leading-[1.12] font-semibold tracking-[-0.03em] text-balance sm:text-[40px]">
             Be one of the first pharmacies on NearShelf
           </h2>
           <p className="mx-auto mt-3 max-w-xl text-brand-100/85">
@@ -350,14 +347,14 @@ export default function PharmaciesPage() {
           <div className="mt-8 flex flex-wrap justify-center gap-3">
             <Link
               href={PILOT_HREF}
-              className="inline-flex items-center gap-2 rounded-xl bg-white px-6 py-3 font-semibold text-brand-900 hover:bg-brand-50"
+              className="press inline-flex items-center gap-2 rounded-xl bg-white px-6 py-3 font-semibold text-brand-900 hover:bg-brand-50"
             >
               Join the free pilot
               <Icon name="arrow" className="h-4 w-4" />
             </Link>
             <Link
               href="/find"
-              className={`${button.secondary} border-white/30 bg-transparent px-6 py-3 text-white hover:bg-white/10`}
+              className="press inline-flex items-center rounded-xl px-6 py-3 font-semibold text-white ring-1 ring-white/30 hover:bg-white/10"
             >
               See the patient view
             </Link>

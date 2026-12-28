@@ -13,7 +13,10 @@ export function PilotForm() {
 
   if (state.status === "sent") {
     return (
-      <div className="rounded-2xl border border-brand-200 bg-brand-50 p-6 text-brand-900 dark:border-brand-800 dark:bg-brand-950 dark:text-brand-100">
+      <div
+        role="status"
+        className="pop rounded-2xl border border-brand-200 bg-brand-50 p-6 text-brand-900 dark:border-brand-800 dark:bg-brand-950 dark:text-brand-100"
+      >
         <span className="inline-flex rounded-xl bg-white/70 p-2.5 text-accent dark:bg-brand-900">
           <Icon name="check" className="h-5 w-5" />
         </span>

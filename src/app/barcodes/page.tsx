@@ -44,7 +44,7 @@ async function BarcodeList() {
   return (
     <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
       {data.map(({ gtin, medicine }) => (
-        <li key={gtin} className="rounded-2xl border border-line bg-white p-5 shadow-sm">
+        <li key={gtin} className="rounded-[1.25rem] border border-line bg-white p-5 shadow-card">
           <p className="mb-2 text-sm font-medium text-zinc-900">{medicine.name}</p>
           <Ean13Barcode code={gtin} />
         </li>

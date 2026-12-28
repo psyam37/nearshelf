@@ -1,5 +1,5 @@
 import { ReserveCountdown } from "@/components/ReserveCountdown";
-import { Icon } from "@/components/ui";
+import { Icon, Steps } from "@/components/ui";
 
 interface RedirectionStepsProps {
   pharmacy: { name: string; address_line: string; postcode: string; phone: string | null };
@@ -44,7 +44,7 @@ export function RedirectionSteps({ pharmacy, reservedUntil }: RedirectionStepsPr
   ];
 
   return (
-    <div className="mt-3 rounded-xl border border-brand-200 bg-brand-50/70 p-4 dark:border-brand-800 dark:bg-brand-950/50">
+    <div className="mt-3 rounded-2xl border border-brand-200 bg-brand-50/70 p-4 dark:border-brand-800 dark:bg-brand-950/50">
       <p className="flex flex-wrap items-center justify-between gap-2 text-sm font-semibold text-brand-900 dark:text-brand-100">
         Next steps
         {reservedUntil && (
@@ -54,19 +54,9 @@ export function RedirectionSteps({ pharmacy, reservedUntil }: RedirectionStepsPr
           </span>
         )}
       </p>
-      <ol className="mt-3 space-y-3">
-        {steps.map((step, i) => (
-          <li key={step.title} className="flex gap-3 text-sm">
-            <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-brand-700 text-xs font-bold text-white dark:bg-brand-500">
-              {i + 1}
-            </span>
-            <div>
-              <p className="font-semibold">{step.title}</p>
-              <p className="text-muted">{step.body}</p>
-            </div>
-          </li>
-        ))}
-      </ol>
+      <div className="mt-4">
+        <Steps steps={steps} />
+      </div>
     </div>
   );
 }

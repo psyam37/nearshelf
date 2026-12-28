@@ -32,7 +32,10 @@ export async function ApplicationsList({ pharmacyId }: { pharmacyId?: string }) 
   return (
     <ul className="space-y-3">
       {data.map((app) => (
-        <li key={app.id} className="rounded-2xl border border-line bg-surface p-5 shadow-sm">
+        <li
+          key={app.id}
+          className="rounded-[1.25rem] border border-line bg-surface p-5 shadow-card"
+        >
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div className="min-w-0">
               <p className="font-semibold">
