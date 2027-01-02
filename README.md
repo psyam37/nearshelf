@@ -431,6 +431,7 @@ src/
     admin/                   admin approvals
     sign-in/  auth/          magic-link sign-in and callback
     barcodes/                printable demo barcodes
+    counter/                 Counter by NearShelf: landing page with a simulated demo
     api/                     medicines, nearby, barcodes, public/find
     notifications/           push subscription actions
     manifest.ts              installable web app
@@ -447,6 +448,7 @@ src/
     supabase/                browser, server and admin clients
   proxy.ts                   session refresh + signed-in-only pages
 public/sw.js                 service worker (push)
+tests/                       unit tests (npm run test:unit)
 e2e/                         browser tests (Playwright)
 supabase/
   migrations/                the schema, in order
